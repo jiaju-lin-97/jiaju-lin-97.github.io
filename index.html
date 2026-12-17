@@ -1,653 +1,102 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Jiaju Lin, Phd in PSU</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.1.2/dist/tailwind.min.css" rel="stylesheet">
-    <style>
-        body,
-        html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            /* This distributes space evenly */
-            align-items: center;
-            text-align: center;
-            background: #fffef5;
-            /* Warm cream background for fall theme */
-            color: #3e2723;
-            /* Dark brown text */
-        }
-
-        .header {
-            font-size: 1.5rem;
-            margin-top: 3vh;
-            padding: 0 10px;
-            color: #3e2723;
-            /* Dark brown text for fall theme */
-            text-shadow: 1px 1px 2px rgba(218, 165, 32, 0.2);
-            /* Subtle golden glow */
-        }
-
-        .profile-section {
-            display: flex;
-            flex-direction: column;
-            /* Stack items vertically on mobile */
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-            background: rgba(255, 250, 235, 0.85);
-            /* Light cream */
-            padding: 2rem;
-            border-radius: 25px;
-            margin: 10px;
-            box-shadow: 0 0 50px rgba(255, 193, 7, 0.2);
-            /* Golden glow */
-            position: relative;
-            z-index: 2;
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: 1px solid rgba(218, 165, 32, 0.4);
-            /* Golden border */
-            transition: all 0.3s ease;
-            width: 90%;
-            max-width: 800px;
-        }
-
-        .profile-section:hover {
-            box-shadow: 0 0 60px rgba(255, 193, 7, 0.3);
-            /* Stronger golden glow */
-            transform: translateY(-2px);
-        }
-
-        .profile-line {
-            height: 200px;
-            /* Adjust based on your content */
-            width: 2px;
-            background-color: rgba(218, 165, 32, 0.4);
-            /* Golden amber divider */
-        }
-
-        .profile-info {
-            display: flex;
-            max-width: 600px;
-            /* Or any maximum width you prefer */
-            width: calc(100% - 40px);
-            /* Adjust the width based on the padding */
-            font-size: 1rem;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .profile-links {
-            display: flex;
-            flex-wrap: wrap;
-            /* Allow links to wrap on small screens */
-            justify-content: center;
-            gap: 15px;
-            margin-top: 15px;
-        }
-
-        .profile-links a {
-            color: hsl(35, 75%, 45%);
-            /* Warm amber links */
-            text-decoration: underline;
-            /* Underlines the hyperlink */
-            font-size: 1rem;
-            /* Matching font size to the bio text */
-            transition: color 0.2s ease;
-        }
-
-        .profile-links a:hover {
-            color: hsl(35, 80%, 35%);
-            /* Darker amber on hover */
-        }
-
-        .button-container {
-            margin-bottom: 5vh;
-            /* Adjust this value to increase the space from the bottom */
-        }
-
-        .full-screen-container {
-            position: relative;
-            z-index: 1;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            text-align: center;
-        }
-
-        .works-section {
-            width: 100%;
-            padding: 20px;
-        }
-
-        /* Adjust the .button-container margin if necessary */
-        .button-container {
-            margin-bottom: 2rem;
-            /* Example margin, adjust as needed */
-        }
-
-        .incontext-link {
-            color: hsl(35, 75%, 45%);
-            /* Warm amber links */
-            text-decoration: underline;
-            /* Underlines the link text */
-            transition: color 0.2s ease;
-        }
-
-        .incontext-link:hover {
-            color: hsl(35, 80%, 35%);
-            /* Darker amber on hover */
-        }
-
-        /* You can add more styling for your works section here */
-        .works-section {
-            width: 100%;
-            /* Full width of the container */
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            /* This centers the work items within the section */
-            padding: 20px 0;
-            /* Top and bottom padding for the whole section */
-        }
-
-        .work-container {
-            background: rgba(255, 252, 245, 0.9);
-            /* Light warm cream */
-            padding: 1rem;
-            border-radius: 25px;
-            margin: 10px;
-            box-shadow: 0 0 50px rgba(255, 193, 7, 0.15);
-            /* Golden glow */
-            position: relative;
-            z-index: 2;
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            width: 95%;
-            max-width: 1200px;
-            border: 1px solid rgba(218, 165, 32, 0.3);
-            /* Golden border */
-        }
-
-        .work-item {
-            width: 100%;
-            max-width: 800px;
-            text-align: left;
-            margin-bottom: 1rem;
-            padding: 15px;
-            box-sizing: border-box;
-            border-bottom: 1px solid rgba(218, 165, 32, 0.1);
-            /* Golden border */
-            background: rgba(255, 255, 255, 0.6);
-            /* Warm white */
-            border-radius: 15px;
-            transition: all 0.3s ease;
-            border: 1px solid rgba(218, 165, 32, 0.3);
-            /* Golden border */
-        }
-
-        .work-item:hover {
-            background: rgba(255, 245, 220, 0.7);
-            /* Light golden tint */
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(218, 165, 32, 0.2);
-            /* Golden shadow */
-        }
-
-        .work-item:last-child {
-            border-bottom: none;
-        }
-
-        .work-link {
-            color: hsl(35, 75%, 45%);
-            /* Warm amber links */
-            text-decoration: underline;
-            /* Underlines the link text */
-            display: inline-block;
-            /* Displays the link as an inline block element */
-            font-size: 1rem;
-            /* Matches the font size to your other content, if needed */
-            transition: color 0.2s ease;
-        }
-
-        .work-link:hover {
-            color: hsl(35, 80%, 35%);
-            /* Darker amber on hover */
-        }
-
-        .abstract-content {
-            display: none;
-            margin-top: 10px;
-            padding: 15px;
-            background: rgba(255, 250, 240, 0.6);
-            /* Light cream */
-            border-radius: 10px;
-            border-left: 3px solid rgba(218, 165, 32, 0.6);
-            /* Golden accent border */
-        }
-
-        .abstract-title {
-            cursor: pointer;
-            user-select: none;
-            padding: 5px 10px;
-            border-radius: 5px;
-            transition: background-color 0.2s ease;
-        }
-
-        .abstract-title:hover {
-            background-color: rgba(218, 165, 32, 0.15);
-            /* Light golden hover */
-        }
-
-        #gameCanvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-        }
-
-        .button-container button {
-            background: rgba(218, 165, 32, 0.9);
-            /* Golden amber button */
-            z-index: 2;
-            position: relative;
-            transition: background 0.3s ease;
-        }
-
-        .button-container button:hover {
-            background: hsl(43, 74%, 40%);
-            /* Darker golden on hover */
-        }
-
-        .game-info {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 8px;
-            /* Minimal padding */
-            border-radius: 50px;
-            /* Pill shape */
-            text-align: right;
-            /* Align content to right */
-            font-size: 0.9rem;
-            z-index: 2;
-            color: #3e2723;
-            /* Dark brown text */
-            background: rgba(255, 250, 235, 0.9);
-            /* Cream background */
-            border: 1px solid rgba(218, 165, 32, 0.5);
-            /* Golden border */
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 6px rgba(218, 165, 32, 0.1);
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            width: auto;
-            max-width: 50px;
-            /* Collapsed width */
-            height: 50px;
-            /* Collapsed height */
-            overflow: hidden;
-            cursor: pointer;
-        }
-
-        .game-info:hover {
-            max-width: 300px;
-            /* Expanded width */
-            height: auto;
-            /* Expanded height */
-            padding: 20px;
-            border-radius: 20px;
-            /* Box shape on hover */
-            align-items: flex-start;
-            /* Align text left on hover */
-            text-align: left;
-        }
-
-        .game-info h4 {
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #3e2723;
-            font-size: 1.1rem;
-            display: none;
-            /* Hidden by default */
-            white-space: nowrap;
-        }
-
-        .game-info:hover h4 {
-            display: block;
-            /* Show on hover */
-        }
-
-        .game-info p {
-            margin-bottom: 8px;
-            line-height: 1.4;
-            display: none;
-            /* Hidden by default */
-        }
-
-        .game-info:hover p {
-            display: block;
-        }
-
-        .game-info .quote {
-            font-style: italic;
-            border-left: 3px solid rgba(218, 165, 32, 0.6);
-            padding-left: 10px;
-            margin: 8px 0;
-            display: none;
-            /* Hidden by default */
-            font-size: 0.85rem;
-        }
-
-        .game-info:hover .quote {
-            display: block;
-        }
-
-        .animation-toggle {
-            margin-top: 5px;
-            padding: 8px 12px;
-            background: transparent;
-            /* Transparent default */
-            border: none;
-            color: #3e2723;
-            /* Dark brown text */
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-size: 1.2rem;
-            /* Icon size */
-            width: auto;
-            /* Auto width */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Show full button on hover */
-        .game-info:hover .animation-toggle {
-            margin-top: 10px;
-            width: 100%;
-            background: rgba(255, 193, 7, 0.25);
-            border: 1px solid rgba(218, 165, 32, 0.5);
-            border-radius: 8px;
-            font-size: 0.9rem;
-        }
-
-        .animation-toggle:hover {
-            color: hsl(35, 80%, 35%);
-        }
-
-        .game-info:hover .animation-toggle:hover {
-            background: rgba(255, 193, 7, 0.4);
-        }
-
-        /* Add media query for larger screens */
-        @media (min-width: 768px) {
-            .profile-section {
-                flex-direction: row;
-                padding: 3rem;
-            }
-
-            .header {
-                font-size: 2rem;
-                margin-top: 5vh;
-            }
-
-            .game-info {
-                max-width: 400px;
-                font-size: 1.1rem;
-                right: 20px;
-                bottom: 20px;
-            }
-
-            .work-container {
-                padding: 3rem;
-                margin: 20px;
-                width: 90%;
-            }
-
-            img.rounded-full {
-                width: 150px;
-                height: 150px;
-            }
-        }
-
-        /* Make text more readable on mobile */
-        .profile-content {
-            font-size: 0.9rem;
-            line-height: 1.6;
-            text-align: center;
-        }
-
-        @media (min-width: 768px) {
-            .profile-content {
-                font-size: 1rem;
-                text-align: left;
-            }
-        }
-
-        /* Make profile image responsive */
-        img.rounded-full {
-            width: 120px;
-            height: 120px;
-        }
-
-        @media (min-width: 768px) {
-            img.rounded-full {
-                width: 150px;
-                height: 150px;
-            }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffe6ad">
+<meta name="description" content="Jiaju Lin studies how intelligence and organization emerge from interactions between people and AI. An interactive essay in Conway’s Game of Life.">
+<link rel="icon" href="portrait.jpg">
+<link rel="preload" as="image" href="portrait.jpg">
+<title>Jiaju Lin · Emergence</title>
+<link rel="stylesheet" href="life.css">
 </head>
-
 <body>
-    <canvas id="gameCanvas"></canvas>
-    <div class="full-screen-container">
-        <div class="header">
-            <h1> <span style="font-family: 'Kaiti', 'STKaiti', 'FangSong', cursive;">林家驹</span> ｜ Jiaju Lin </h1>
-        </div>
-        <div class="profile-section">
-            <img src="path_to_your_image.jpg" alt="Profile Picture" class="rounded-full">
-            <div class="profile-line"></div>
-            <div class="profile-info">
-                <!-- <h1>Jiaju Lin</h1> -->
-                <div class="profile-content">
-                    I am currently pursuing a Ph.D. with an interdisciplinary focus that bridges computer science and
-                    education. I am pursuing my Phd degree in Educational Psychology at Pennsylvania State University
-                    since 2023, under the mentorship of
-                    <a class="incontext-link" href="https://ed.psu.edu/directory/dr-wenting-zou" target="_blank"> Prof.
-                        Ellen Wenting Zou </a> . My foundational expertise in computer science was honed at
-                    East China Normal University, where I earned my M.S. in Computer Science under the guidance of
-                    <a class="incontext-link" , href="https://faculty.ecnu.edu.cn/_s16/cq2_21262/main.psp" ,
-                        target="_blank"> Prof. Qin Chen </a> .
-                    <br>
-                    My academic endeavors are centered around
-                    <br><strong>Large Language Models</strong>,
-                    <strong>Multi-Agent Systems</strong>,
-                    <strong>AI in educational contexts</strong>.
+<script>
+const variant=new URL(location.href).searchParams.get('v')
+const edition=['J','K','L'].includes(variant)?variant:'L'
+document.body.className=edition
+const researchLayout=edition==='L'||new URL(location.href).searchParams.get('layout')==='research'
+if(researchLayout) document.body.classList.add('research')
+</script>
+<a class="skip" href="#start">Skip to Story</a>
+<header>
+<a class="brand" href="#start"><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M4 0h3v3H4zM8 4h3v3H8zM0 8h3v3H0zM4 8h3v3H4zM8 8h3v3H8z"/></svg>The Lin Review</a>
+<nav aria-label="Story"><a href="#models">Models</a><a href="#agents">Agents</a><a href="#learning">Learning</a><a href="#organization">Organization</a></nav>
+<a href="#papers">Papers</a>
+</header>
+<main>
+<div class="story">
+<figure>
+  <canvas width="1200" height="1200" role="img" aria-label="Jiaju Lin’s portrait resolves into a pattern of gliders in Conway’s Game of Life"></canvas>
+  <div class="sequence" hidden>
+    <svg viewBox="0 0 250 42" aria-hidden="true"></svg>
+    <span>The whole is something besides the parts.</span>
+    <cite>— After Aristotle, <i>Metaphysics</i> VIII.6</cite>
+  </div>
+  <figcaption><span id="subject">Portrait in gliders</span><span id="generation"></span></figcaption>
+</figure>
+<div class="copy">
+<section id="start">
+  <small>Penn State · PhD Candidate in Educational Psychology</small>
+  <h1 translate="no">Jiaju Lin <span lang="zh">林家驹</span></h1>
+  <p class="lead" id="question">How does intelligence emerge from simple rules?</p>
+  <p>I study AI-native education at the individual and organizational levels. I build an <a href="#learning">AI tutor</a> for schools and work with <a href="#organization" translate="no">QuantTide Education Base</a> on the next generation of graduate education.</p>
+  <nav aria-label="Profiles"><a href="mailto:jjl7137@psu.edu">Email</a><a href="#papers">Papers</a><a href="https://scholar.google.com/citations?user=JCAH3OoAAAAJ&amp;hl=en">Scholar</a><a href="https://github.com/linmou">GitHub</a><a href="CV_of_Jiaju__Eng_%20(1).pdf">CV</a></nav>
+  <p class="thread" id="invitation">Look closely at the print. The same five cells make up every dot.</p>
+</section>
+<section id="models">
+  <small>01 &nbsp; Models</small>
+  <h2>Who told it to move?</h2>
+  <p>I made my portrait out of gliders. Take one out of the picture. Each cell has eight neighbors. A live cell survives with two or three. An empty cell comes alive with exactly three.</p>
+  <p>Apply those rules four times. The shape reappears one square down and one to the right. Movement emerged from counting neighbors.</p>
+  <p>At <a href="https://arxiv.org/abs/2310.10159">ByteDance</a>, I worked on models that learned to recognize music. I knew how we updated their weights. To discover what they’d learned, I still had to play them a song.</p>
+  <p class="thread">The rules are only half the story. What happens if we rearrange the neighbors?</p>
+</section>
+<section id="agents">
+  <small>02 &nbsp; Agents</small>
+  <h2>Move just one cell.</h2>
+  <p>Start with the same glider. Slide its lower-right cell into the center. This new arrangement is called the R-pentomino. Watch how quickly it spreads.</p>
+  <p>I learned to pay attention to arrangements when I built <a href="https://arxiv.org/abs/2308.04026">artificial societies</a>. In <a href="https://github.com/linmou/HeroYouth">HeroYouth</a>, students practiced intervening in bullying. Letting any character speak first sounded realistic. Together, their messages overwhelmed the student.</p>
+  <p>We changed who could speak first. The student finally had room to make a decision.</p>
+  <p class="thread">I started watching for the moment a student could act independently. There’s a glimpse of it in the upper left.</p>
+</section>
+<section id="learning">
+  <small>03 &nbsp; Learning · Education</small>
+  <h2>There it is again.</h2>
+  <p>Five cells have broken away. We placed the first glider by hand. This one formed on its own and keeps moving without help from the pattern that produced it.</p>
+  <p>That independence is what I look for in my <a href="https://github.com/linmou/PhishingTrainingProgram">school pilot</a>. With a tutor’s help, a student can work through a suspicious message. A week later, can they recognize a different phishing attempt on their own?</p>
+  <p class="thread">If independence is the goal for one student, how should we organize a graduate program around it?</p>
+</section>
+<section id="organization">
+  <small>04 &nbsp; Organization · Graduate education</small>
+  <h2>Who writes the rules?</h2>
+  <p>By generation 1,103, six gliders have escaped. Other patterns hold still or oscillate. Every cell followed the same rule.</p>
+  <div class="timeline">
+    <label for="time">Retrace the five cells’ history</label>
+    <input type="range" id="time" min="0" max="1103" value="1103">
+    <output for="time"></output>
+  </div>
+  <p>Graduate programs have local rules too. Who proposes a question? Who can challenge an assumption? If an AI writes the analysis, who has to defend it?</p>
+  <p>With <span translate="no">QuantTide Education Base</span>, I’m exploring how those choices shape graduate education. I face them in my own work when I <a href="https://github.com/linmou/agentic-development-skills">decide what coding agents can implement and review</a>.</p>
+  <p class="thread">People can do something these cells can’t. We can notice what our rules produce and decide to change them.</p>
+</section>
+</div>
+</div>
+<div class="archive">
+<h2 id="projects">Projects &amp; Writing</h2>
+  <article><aside>LLM behavior</aside><div><a href="blog.html">Emotions and Economic Decisions in Language Models</a> · <a href="https://github.com/linmou/LLM_EmoBehav_game_theory">Code</a></div></article>
+  <article><aside>Learning tools</aside><div><a href="https://github.com/linmou/PhishingTrainingProgram">Phishing Tutor</a> · <a href="https://github.com/linmou/HeroYouth">HeroYouth</a></div></article>
+  <article><aside>Software engineering</aside><div><a href="https://github.com/linmou/agentic-development-skills">Agentic Development Skills</a></div></article>
+  <h2 id="papers">Selected Papers</h2>
+  <article><aside>ICASSP 2024</aside><div><a href="https://arxiv.org/abs/2310.10159">Joint Music and Language Attention Models for Zero-Shot Music Tagging</a></div></article>
+  <article><aside>Preprint 2023</aside><div><a href="https://arxiv.org/abs/2308.04026">AgentSims: An Open-Source Sandbox for Large Language Model Evaluation</a></div></article>
+  <article><aside>EMNLP Findings 2023</aside><div><a href="https://arxiv.org/abs/2305.13048">RWKV: Reinventing RNNs for the Transformer Era</a> (contributing author)</div></article>
 
-                </div>
-                <div class="profile-links">
-                    <a> jjl7137@psu.edu </a>
-                    <a href="https://github.com/linmou" target="_blank">GitHub</a>
-                    <a href="https://scholar.google.com/citations?user=JCAH3OoAAAAJ&hl=en" target="_blank">Google
-                        Scholar</a>
-                    <a href="CV_of_Jiaju__Eng_ (1).pdf" target="_blank">CV</a>
-                    <a href="blog.html">Blog</a>
-                </div>
-            </div>
-        </div>
-        <div class="button-container">
-            <button onclick="scrollToWork()"
-                class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded">
-                View my work
-            </button>
-            <a href="blog.html"
-                class="bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded inline-block ml-4">
-                Read my blog
-            </a>
-        </div>
-    </div>
-    <!-- Work Section -->
-    <div id="work-section" class="work-container">
-        <div class="work-item">
-            <h3 class="work-title"> <strong>Storio: A Chatbot that Facilitates Constructive Children-Parents Interaction
-                    in Reading</strong>
-            </h3>
-            <p class="authors"> Feiwen Xiao <strong> Jiaju Lin </strong> , Zhaohui Li</p>
-            <p> Under Review</p>
-            <p class="keywords">Keywords: AI4Edu, LLM, Children-Parents Interaction, Reading Comprehension </p>
-            <p class="abstract-title" onclick="toggleAbstract(this)">▼ Abstract:</p>
-            <p class="abstract-content"> We are developing a chatbot to improve the children-parents interaction quality
-                when they are reading a story book together. </p>
-        </div>
-        <div class="work-item">
-            <h3 class="work-title"> <strong> Co-Designing an AI-based Multi-Agent Simulation to Combat Bullying among
-                    Teens </strong>
-            </h3>
-            <p class="authors"> <strong> Jiaju Lin </strong> , Feiwen Xiao , Ellen Wenting Zou</p>
-            <p> Under Review</p>
-            <p class="keywords">Keywords: AI4Edu, LLM Agents, Social Emotional Learning </p>
-            <p class="abstract-title" onclick="toggleAbstract(this)">▼ Abstract:</p>
-            <p class="abstract-content"> We collaborated with K-12 teachers to co-design a multi-agent anti-bullying
-                system powered by large language models (LLMs). This system simulates authentic scenarios, enabling
-                students to develop anti-bully skills. </p>
-        </div>
-        <!-- Work Item 1 -->
-        <div class="work-item">
-            <h3 class="work-title"><strong>ByteComposer: a Human-like Melody Composition Method based on Language Model
-                    Agent
-                </strong>
-            </h3>
-            <p class="authors"> Xia Liang, <strong> Jiaju Lin </strong> , Xingjian Du</p>
-            <a class="work-link" href="https://arxiv.org/abs/2402.17785v1" target="_blank"> Arxiv 2024</a>
-            <p class="keywords">Keywords: MultiModal Learning, Machine Music Composition, LMM Agent </p>
-            <p class="abstract-title" onclick="toggleAbstract(this)">▼ Abstract:</p>
-            <p class="abstract-content"> We propose ByteComposer, an agent framework emulating a human's creative
-                pipeline in four separate steps : "Conception Analysis - Draft Composition - Self-Evaluation and
-                Modification - Aesthetic Selection". This framework seamlessly blends the interactive and
-                knowledge-understanding features of LLMs with existing symbolic music generation models, thereby
-                achieving a melody composition agent comparable to human creators. We conduct extensive experiments on
-                GPT4 and several open-source large language models, which substantiate our framework's effectiveness.
-            </p>
-        </div>
-        <div class="work-item">
-            <h3 class="work-title"><strong>AgentSims: An Open-Source Sandbox for Large Language Model
-                    Evaluation</strong>
-            </h3>
-            <p class="authors"> <strong> Jiaju Lin </strong> , Haoran Zhao, Aochi Zhang, Yiting Wu, Huqiuyue Ping, Qin
-                Chen</p>
-            <a class="work-link" href="https://arxiv.org/abs/2308.04026" target="_blank"> Arxiv 2023</a>
-            <p class="keywords">Keywords: LLM-driven Agents, LLM evaluation</p>
-            <p class="abstract-title" onclick="toggleAbstract(this)">▼ Abstract:</p>
-            <p class="abstract-content"> We suggest that task-based evaluation, where LLM agents complete tasks in a
-                simulated environment, is a one-for-all solution to solve above problems. We present AgentSims, an
-                easy-to-use infrastructure for researchers from all disciplines to test the specific capacities they are
-                interested in. Researchers can build their evaluation tasks by adding agents and buildings on an
-                interactive GUI or deploy and test new support mechanisms</p>
-        </div>
-        <!-- Work Item 2 -->
-        <div class="work-item">
-            <h3 class="work-title"><strong> Joint Music and Language Attention Models for Zero-shot Music Tagging
-                </strong> </h3>
-            <p class="authors">Xingjian Du, Zhesong Yu, <strong> Jiaju Lin</strong>, Bilei Zhu, Qiuqiang Kong</p>
-            <a class="work-link" href="https://arxiv.org/abs/2310.10159" target="_blank"> ICASSP 2024</a>
-            <p class="keywords">Keywords: MultiModal Learning, Music Tagging, Dataset</p>
-            <p class="abstract-title" onclick="toggleAbstract(this)">▼ Abstract:</p>
-            <p class="abstract-content"> In this work, we propose a zero-shot music tagging system modeled by a joint
-                music and language attention (JMLA) model to address the open-set music tagging problem. The JMLA model
-                consists of an audio encoder modeled by a pretrained masked autoencoder and a decoder modeled by a
-                Falcon7B. We introduce preceiver resampler to convert arbitrary length audio into fixed length
-                embeddings.</p>
-        </div>
-        <!-- Work Item 2 -->
-        <div class="work-item">
-            <h3 class="work-title"><strong> Educhat: A large-scale language model-based chatbot system for intelligent
-                    education </strong> </h3>
-            <p class="authors">Yuhao Dan, Zhikai Lei, Yiyang Gu, Yong Li, <strong>Jiaju Lin</strong>, Linhao Ye, Zhiyan
-                Tie, Yougen Zhou, Yilei Wang, Aimin Zhou, Ze Zhou, Qin Chen, Jie Zhou, Liang He, Xipeng Qiu</p>
-            <a class="work-link" href="https://arxiv.org/abs/2308.02773" target="_blank"> Arxiv 2023</a>
-            <p class="keywords">Keywords: LLM, Education Instructions</p>
-            <p class="abstract-title" onclick="toggleAbstract(this)">▼ Abstract:</p>
-            <p class="abstract-content"> EduChat (https://www.educhat.top/) is a large-scale language model (LLM)-based
-                chatbot system in the education domain. Its goal is to support personalized, fair, and compassionate
-                intelligent education, serving teachers, students, and parents.</p>
-        </div>
-        <!-- Work Item 2 -->
-        <div class="work-item">
-            <h3 class="work-title"><strong> Cup: Curriculum learning based prompt tuning for implicit event argument
-                    extraction </strong> </h3>
-            <p class="authors"> <strong> Jiaju Lin </strong>, Qin Chen, Jie Zhou, Jian Jin, Liang He</p>
-            <a class="work-link" href="https://www.ijcai.org/proceedings/2022/0589.pdf" target="_blank">IJCAI 2022</a>
-            <p class="keywords">Keywords: Event Extraction, Prompt Tuning, Curriculum Learning</p>
-            <p class="abstract-title" onclick="toggleAbstract(this)">▼ Abstract:</p>
-            <p class="abstract-content">we propose a Curriculum learning based Prompt tuning (CUP) approach, which
-                resolves implicit EAE by four learning stages. The stages are defined according to the relations with
-                the trigger node in a semantic graph, which well captures the long-range dependency between arguments
-                and the trigger. In addition, we integrate a prompt-based encoder-decoder model to elicit related
-                knowledge from pre-trained language models (PLMs) in each stage, where the prompt templates are adapted
-                with the learning progress to enhance the reasoning for arguments. </p>
-        </div>
-        <div class="work-item"><strong> PoKE: A Prompt-based Knowledge Eliciting Approach for Event Argument
-                ExtractionEliciting knowledge from language models for event extraction </strong> </h3>
-            <p class="authors"> <strong> Jiaju Lin </strong>, Qin Chen</p>
-            <a class="work-link" href="https://arxiv.org/abs/2109.05190" target="_blank"> Arxiv 2022</a>
-            <p class="keywords">Keywords: Event Extraction, Prompt Learning</p>
-            <p class="abstract-title" onclick="toggleAbstract(this)">▼ Abstract:</p>
-            <p class="abstract-content"> One of the first work that integrates prompt learning into event extraction. We
-                present a novel prompt-based approach, which elicits both the independent and joint knowledge about
-                different events for event argument extraction.</p>
-        </div>
-    </div>
-    <script>
-        function scrollToWork() {
-            document.getElementById('work-section').scrollIntoView({ behavior: 'smooth' });
-        }
-    </script>
-    <script>
-        function toggleAbstract(element) {
-            // Find the next sibling element which is the abstract content
-            var abstractContent = element.nextElementSibling;
-
-            // Check if the abstract is currently displayed
-            if (abstractContent.style.display === 'block') {
-                // If it's displayed, hide it and change the arrow to point down
-                abstractContent.style.display = 'none';
-                element.textContent = element.textContent.replace('▲', '▼');
-            } else {
-                // If it's hidden, show it and change the arrow to point up
-                abstractContent.style.display = 'block';
-                element.textContent = element.textContent.replace('▼', '▲');
-            }
-        }
-    </script>
-
-    <!-- Include the GameOfLife class -->
-    <script src="gameOfLife.js"></script>
-
-    <div class="game-info">
-        <h4>Game of Life</h4>
-        <div class="quote">
-            "The Game of Life is not just a game - it's a perfect demonstration of how complex life-like behaviors can
-            emerge from simple mathematical rules."
-            <br>- John Conway
-        </div>
-        <button id="toggleAnimation" class="animation-toggle">
-            Pause Animation
-        </button>
-    </div>
+  </div>
+</main>
+<footer><a href="mailto:jjl7137@psu.edu">jjl7137@psu.edu</a><a href="#start">Back to the portrait ↑</a></footer>
+<script src="life-core.js"></script>
+<script src="life-render.js"></script>
+<script src="life.js"></script>
 </body>
-
 </html>
