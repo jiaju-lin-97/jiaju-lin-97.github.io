@@ -4,13 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffe6ad">
-<meta name="description" content="Jiaju Lin studies how intelligence and organization emerge from interactions between people and AI. An interactive essay in Conway’s Game of Life.">
+<meta name="description" content="Jiaju Lin — AI Researcher &amp; Builder specializing in LLM agents, evaluation, and multimodal AI. PhD Candidate at Penn State, M.Eng. CS, formerly ByteDance AI.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jiaju Lin · AI Researcher &amp; Builder">
+<meta property="og:description" content="AI Researcher &amp; Builder (LLM Agents, Evaluation &amp; Multimodal AI). PhD Candidate at Penn State · M.Eng. CS · Formerly ByteDance AI.">
+<meta property="og:url" content="https://jiaju-lin-97.github.io/">
+<meta property="og:image" content="https://jiaju-lin-97.github.io/portrait.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Jiaju Lin · AI Researcher &amp; Builder">
+<meta name="twitter:description" content="AI Researcher &amp; Builder specializing in LLM agents, evaluation, and multimodal AI.">
+<meta name="twitter:image" content="https://jiaju-lin-97.github.io/portrait.jpg">
 <link rel="icon" href="portrait.jpg">
 <link rel="preload" as="image" href="portrait.jpg">
-<title>Jiaju Lin · Emergence</title>
+<title>Jiaju Lin · AI Researcher &amp; Builder</title>
 <link rel="stylesheet" href="life.css">
 </head>
-<body>
+<body id="top">
 <script>
 const variant=new URL(location.href).searchParams.get('v')
 const edition=['J','K','L'].includes(variant)?variant:'L'
@@ -18,14 +27,60 @@ document.body.className=edition
 const researchLayout=edition==='L'||new URL(location.href).searchParams.get('layout')==='research'
 if(researchLayout) document.body.classList.add('research')
 </script>
-<a class="skip" href="#start">Skip to Story</a>
+<a class="skip" href="#start">Skip to Main Content</a>
 <header>
-<a class="brand" href="#start"><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M4 0h3v3H4zM8 4h3v3H8zM0 8h3v3H0zM4 8h3v3H4zM8 8h3v3H8z"/></svg>The Lin Review</a>
-<nav aria-label="Story"><a href="#models">Models</a><a href="#agents">Agents</a><a href="#learning">Learning</a><a href="#organization">Organization</a></nav>
-<a href="#papers">Papers</a>
+  <a class="brand" href="#top"><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M4 0h3v3H4zM8 4h3v3H8zM0 8h3v3H0zM4 8h3v3H4zM8 8h3v3H8z"/></svg>The Lin Review</a>
+  <nav aria-label="Story"><a href="#models">Models</a><a href="#agents">Agents</a><a href="#learning">Learning</a><a href="#organization">Organization</a></nav>
+  <nav class="header-links" aria-label="Archive"><a href="#projects">Projects &amp; Blogs</a><a href="#papers">Papers</a><a href="#background">Background</a><a href="Jiaju_Lin_CV.pdf">CV</a></nav>
 </header>
 <main>
 <div class="story">
+<div class="copy">
+<section id="start">
+  <small>AI Researcher &amp; Builder · LLM Agents, Evaluation &amp; Multimodal AI</small>
+  <h1 translate="no">Jiaju Lin <span lang="zh">林家驹</span></h1>
+  <p class="creds">PhD Candidate, Penn State · M.Eng. Computer Science · Formerly ByteDance AI</p>
+  <p class="lead" id="question">How does intelligence emerge from simple rules?</p>
+  <p>I build and evaluate LLM agent systems—from school-deployed AI tutors and multi-agent simulations to multimodal models. My work bridges computer science and learning science to make AI systems reliable in open-ended, human-facing settings.</p>
+  <div class="hero-actions">
+    <a class="jump-btn" href="#projects">Skip to Projects &amp; Papers ↓</a>
+    <a class="jump-btn secondary" href="#papers">Publications ↓</a>
+    <a class="jump-btn secondary" href="Jiaju_Lin_CV.pdf">CV (PDF)</a>
+  </div>
+  <nav aria-label="Profiles"><a href="mailto:jjl7137@psu.edu">Email</a><a href="https://scholar.google.com/citations?user=JCAH3OoAAAAJ&amp;hl=en">Google Scholar</a><a href="https://github.com/linmou">GitHub</a><a href="blog.html">Tech Blogs</a></nav>
+  <p class="thread" id="invitation">Or scroll down—look closely at the print. The same five cells make up every dot.</p>
+</section>
+<section id="models">
+  <small>01 &nbsp; Models</small>
+  <h2>Who told it to move?</h2>
+  <p>Count neighbors four times and a five-cell glider walks diagonally across the grid. At <a href="https://arxiv.org/abs/2310.10159">ByteDance</a>, I worked on multimodal models that learned to recognize music—I knew every weight update, yet I still had to play them a song to discover what emerged.</p>
+  <p class="thread">What happens when we rearrange the neighbors?</p>
+</section>
+<section id="agents">
+  <small>02 &nbsp; Agents</small>
+  <h2>Move just one cell.</h2>
+  <p>Slide one cell into the center and the glider becomes an R-pentomino. Building <a href="https://arxiv.org/abs/2308.04026">AgentSims</a> and <a href="https://github.com/linmou/HeroYouth">HeroYouth</a> taught me the same lesson: changing who speaks first turned an overwhelming multi-agent chat into space for a student to decide.</p>
+  <p class="thread">When does a student act independently?</p>
+</section>
+<section id="learning">
+  <small>03 &nbsp; Learning · Education</small>
+  <h2>There it is again.</h2>
+  <p>Five cells break away and travel on their own. In my <a href="https://github.com/linmou/PhishingTrainingProgram">Phishing Tutor</a> school pilot, that independence is the real test—and measuring it led to <a href="reports/2026-12-13-learning-tracking-blog/part1-grading-without-an-answer-key.html">Grading Without an Answer Key</a>.</p>
+  <p class="thread">If independence is the goal, who writes the rules?</p>
+</section>
+<section id="organization">
+  <small>04 &nbsp; Organization · Governance</small>
+  <h2>Who writes the rules?</h2>
+  <p>By generation 1,103, six gliders have escaped under one rule set.</p>
+  <div class="timeline">
+    <label for="time">Retrace the five cells’ history</label>
+    <input type="range" id="time" min="0" max="1103" value="1103">
+    <output for="time"></output>
+  </div>
+  <p>With <span translate="no">QuantTide Education Base</span>, I explore how local rules shape graduate education—the same governance challenge behind <a href="reports/2026-12-13-learning-tracking-blog/part2-attention-belongs-upstream.html">moving human attention upstream of growing prompts</a> and <a href="https://github.com/linmou/agentic-development-skills">governing coding agents</a>.</p>
+  <p class="thread">Unlike cells, we can notice what our rules produce and decide to change them.</p>
+</section>
+</div>
 <figure>
   <canvas width="1200" height="1200" role="img" aria-label="Jiaju Lin’s portrait resolves into a pattern of gliders in Conway’s Game of Life"></canvas>
   <div class="sequence" hidden>
@@ -34,67 +89,122 @@ if(researchLayout) document.body.classList.add('research')
     <cite>— After Aristotle, <i>Metaphysics</i> VIII.6</cite>
   </div>
   <figcaption><span id="subject">Portrait in gliders</span><span id="generation"></span></figcaption>
+  <aside class="preshow" aria-label="Selected highlights preview">
+    <div class="preshow-group">
+      <div class="preshow-label"><span>Featured Work &amp; Tech Blogs</span><a href="#projects">All 5 ↓</a></div>
+      <ul class="preshow-list">
+        <li class="highlight">
+          <a href="reports/2026-12-13-learning-tracking-blog/part1-grading-without-an-answer-key.html">Grading Without an Answer Key</a>
+          <small>Phishing Tutor · Interactive Blog · AI evaluation</small>
+        </li>
+        <li class="highlight">
+          <a href="reports/2026-12-13-learning-tracking-blog/part2-attention-belongs-upstream.html">Attention Belongs Upstream</a>
+          <small>Phishing Tutor · Interactive Blog · Prompt governance</small>
+        </li>
+        <li>
+          <a href="https://arxiv.org/abs/2308.04026">AgentSims</a>
+          <small>Open-source multi-agent LLM sandbox · First author</small>
+        </li>
+      </ul>
+    </div>
+    <div class="preshow-group">
+      <div class="preshow-label"><span>Selected Publications</span><a href="#papers">All 6 ↓</a></div>
+      <ul class="preshow-list">
+        <li>
+          <a href="https://arxiv.org/abs/2310.10159">Zero-Shot Music Tagging (ByteDance)</a>
+          <small>ICASSP 2024 · Multimodal AI</small>
+        </li>
+        <li>
+          <a href="https://arxiv.org/abs/2305.13048">RWKV: Reinventing RNNs</a>
+          <small>EMNLP Findings 2023 · Model architecture</small>
+        </li>
+        <li>
+          <a href="https://www.ijcai.org/proceedings/2022/0586">CUP: Implicit Event Extraction</a>
+          <small>IJCAI 2022 · First author</small>
+        </li>
+      </ul>
+    </div>
+  </aside>
 </figure>
-<div class="copy">
-<section id="start">
-  <small>Penn State · PhD Candidate in Educational Psychology</small>
-  <h1 translate="no">Jiaju Lin <span lang="zh">林家驹</span></h1>
-  <p class="lead" id="question">How does intelligence emerge from simple rules?</p>
-  <p>I study AI-native education at the individual and organizational levels. I build an <a href="#learning">AI tutor</a> for schools and work with <a href="#organization" translate="no">QuantTide Education Base</a> on the next generation of graduate education.</p>
-  <nav aria-label="Profiles"><a href="mailto:jjl7137@psu.edu">Email</a><a href="#papers">Papers</a><a href="https://scholar.google.com/citations?user=JCAH3OoAAAAJ&amp;hl=en">Scholar</a><a href="https://github.com/linmou">GitHub</a><a href="CV_of_Jiaju__Eng_%20(1).pdf">CV</a></nav>
-  <p class="thread" id="invitation">Look closely at the print. The same five cells make up every dot.</p>
-</section>
-<section id="models">
-  <small>01 &nbsp; Models</small>
-  <h2>Who told it to move?</h2>
-  <p>I made my portrait out of gliders. Take one out of the picture. Each cell has eight neighbors. A live cell survives with two or three. An empty cell comes alive with exactly three.</p>
-  <p>Apply those rules four times. The shape reappears one square down and one to the right. Movement emerged from counting neighbors.</p>
-  <p>At <a href="https://arxiv.org/abs/2310.10159">ByteDance</a>, I worked on models that learned to recognize music. I knew how we updated their weights. To discover what they’d learned, I still had to play them a song.</p>
-  <p class="thread">The rules are only half the story. What happens if we rearrange the neighbors?</p>
-</section>
-<section id="agents">
-  <small>02 &nbsp; Agents</small>
-  <h2>Move just one cell.</h2>
-  <p>Start with the same glider. Slide its lower-right cell into the center. This new arrangement is called the R-pentomino. Watch how quickly it spreads.</p>
-  <p>I learned to pay attention to arrangements when I built <a href="https://arxiv.org/abs/2308.04026">artificial societies</a>. In <a href="https://github.com/linmou/HeroYouth">HeroYouth</a>, students practiced intervening in bullying. Letting any character speak first sounded realistic. Together, their messages overwhelmed the student.</p>
-  <p>We changed who could speak first. The student finally had room to make a decision.</p>
-  <p class="thread">I started watching for the moment a student could act independently. There’s a glimpse of it in the upper left.</p>
-</section>
-<section id="learning">
-  <small>03 &nbsp; Learning · Education</small>
-  <h2>There it is again.</h2>
-  <p>Five cells have broken away. We placed the first glider by hand. This one formed on its own and keeps moving without help from the pattern that produced it.</p>
-  <p>That independence is what I look for in my <a href="https://github.com/linmou/PhishingTrainingProgram">school pilot</a>. With a tutor’s help, a student can work through a suspicious message. A week later, can they recognize a different phishing attempt on their own?</p>
-  <p class="thread">If independence is the goal for one student, how should we organize a graduate program around it?</p>
-</section>
-<section id="organization">
-  <small>04 &nbsp; Organization · Graduate education</small>
-  <h2>Who writes the rules?</h2>
-  <p>By generation 1,103, six gliders have escaped. Other patterns hold still or oscillate. Every cell followed the same rule.</p>
-  <div class="timeline">
-    <label for="time">Retrace the five cells’ history</label>
-    <input type="range" id="time" min="0" max="1103" value="1103">
-    <output for="time"></output>
-  </div>
-  <p>Graduate programs have local rules too. Who proposes a question? Who can challenge an assumption? If an AI writes the analysis, who has to defend it?</p>
-  <p>With <span translate="no">QuantTide Education Base</span>, I’m exploring how those choices shape graduate education. I face them in my own work when I <a href="https://github.com/linmou/agentic-development-skills">decide what coding agents can implement and review</a>.</p>
-  <p class="thread">People can do something these cells can’t. We can notice what our rules produce and decide to change them.</p>
-</section>
 </div>
-</div>
-<div class="archive">
-<h2 id="projects">Projects &amp; Writing</h2>
-  <article><aside>LLM behavior</aside><div><a href="blog.html">Emotions and Economic Decisions in Language Models</a> · <a href="https://github.com/linmou/LLM_EmoBehav_game_theory">Code</a></div></article>
-  <article><aside>Learning tools</aside><div><a href="https://github.com/linmou/PhishingTrainingProgram">Phishing Tutor</a> · <a href="https://github.com/linmou/HeroYouth">HeroYouth</a></div></article>
-  <article><aside>Software engineering</aside><div><a href="https://github.com/linmou/agentic-development-skills">Agentic Development Skills</a></div></article>
-  <h2 id="papers">Selected Papers</h2>
-  <article><aside>ICASSP 2024</aside><div><a href="https://arxiv.org/abs/2310.10159">Joint Music and Language Attention Models for Zero-Shot Music Tagging</a></div></article>
-  <article><aside>Preprint 2023</aside><div><a href="https://arxiv.org/abs/2308.04026">AgentSims: An Open-Source Sandbox for Large Language Model Evaluation</a></div></article>
-  <article><aside>EMNLP Findings 2023</aside><div><a href="https://arxiv.org/abs/2305.13048">RWKV: Reinventing RNNs for the Transformer Era</a> (contributing author)</div></article>
 
+<div class="archive">
+  <div class="section-head" id="projects">
+    <h2>Projects &amp; Tech Blogs</h2>
+    <a href="blog.html">All Tech Blogs →</a>
   </div>
+  <article>
+    <aside>AI Tutor · Production<br>School Pilot · 2026</aside>
+    <div>
+      <a class="entry-title" href="https://github.com/linmou/PhishingTrainingProgram">Phishing Tutor</a><span class="tag">2 Interactive Blogs</span>
+      <p class="entry-desc">AI tutor deployed in school online-safety pilots, combining automated learning-state tracking with systematic LLM evaluation.</p>
+      <div class="sub-reports">
+        <div class="sub-report">
+          <a href="reports/2026-12-13-learning-tracking-blog/part1-grading-without-an-answer-key.html">Tech Blog Part 1 · Grading Without an Answer Key →</a>
+          <span>How two language models learned to agree on student mastery in an open-ended subject.</span>
+        </div>
+        <div class="sub-report">
+          <a href="reports/2026-12-13-learning-tracking-blog/part2-attention-belongs-upstream.html">Tech Blog Part 2 · Attention Belongs Upstream →</a>
+          <span>How we govern complex multi-rule prompts using behavior specs and frozen evaluations.</span>
+        </div>
+      </div>
+      <div class="entry-links"><a href="https://github.com/linmou/PhishingTrainingProgram">GitHub Repo</a></div>
+    </div>
+  </article>
+  <article>
+    <aside>Multi-Agent · Lead</aside>
+    <div>
+      <a class="entry-title" href="https://github.com/linmou/HeroYouth">HeroYouth</a>
+      <p class="entry-desc">Multi-agent LLM environment where students practice intervening in realistic bullying scenarios with coordinated AI characters.</p>
+      <div class="entry-links"><a href="https://github.com/linmou/HeroYouth">GitHub Repo</a></div>
+    </div>
+  </article>
+  <article>
+    <aside>LLM Behavior · 2025</aside>
+    <div>
+      <a class="entry-title" href="reports/llm-emotional-decisions.html">LLM Emotional Decisions</a><span class="tag">Tech Report</span>
+      <p class="entry-desc">Empirical study of how emotional cues shift economic decision-making in language models using contextual prompting and representation steering.</p>
+      <div class="entry-links"><a href="reports/llm-emotional-decisions.html">Read Tech Report →</a><a href="https://github.com/linmou/LLM_EmoBehav_game_theory">GitHub Repo</a></div>
+    </div>
+  </article>
+  <article>
+    <aside>Agentic Workflows</aside>
+    <div>
+      <a class="entry-title" href="https://github.com/linmou/agentic-development-skills">Agentic Development Skills</a>
+      <p class="entry-desc">Reusable workflows and review protocols for safely delegating software engineering tasks to coding agents.</p>
+      <div class="entry-links"><a href="https://github.com/linmou/agentic-development-skills">GitHub Repo</a></div>
+    </div>
+  </article>
+  <article>
+    <aside>LLM Sandbox · 2023</aside>
+    <div>
+      <a class="entry-title" href="https://arxiv.org/abs/2308.04026">AgentSims</a>
+      <p class="entry-desc">First author. Open-source multi-agent sandbox for evaluating large language models across interactive environments and custom tasks.</p>
+      <div class="entry-links"><a href="https://arxiv.org/abs/2308.04026">arXiv Paper</a></div>
+    </div>
+  </article>
+
+  <div class="section-head" id="papers">
+    <h2>Selected Publications</h2>
+    <a href="https://scholar.google.com/citations?user=JCAH3OoAAAAJ&amp;hl=en">Google Scholar →</a>
+  </div>
+  <article><aside>ICASSP 2024</aside><div><a class="entry-title" href="https://arxiv.org/abs/2310.10159">Joint Music and Language Attention Models for Zero-Shot Music Tagging</a><span class="entry-meta">X. Du, Z. Yu, <strong>Jiaju Lin</strong>, B. Zhu, Q. Kong, et al. · ByteDance AI</span></div></article>
+  <article><aside>EMNLP Findings 2023</aside><div><a class="entry-title" href="https://arxiv.org/abs/2305.13048">RWKV: Reinventing RNNs for the Transformer Era</a><span class="entry-meta">B. Peng, …, <strong>Jiaju Lin</strong>, et al. (contributing author)</span></div></article>
+  <article><aside>Preprint 2023</aside><div><a class="entry-title" href="https://arxiv.org/abs/2308.04026">AgentSims: An Open-Source Sandbox for Large Language Model Evaluation</a><span class="entry-meta"><strong>Jiaju Lin</strong>, et al. (first author)</span></div></article>
+  <article><aside>Preprint 2023</aside><div><a class="entry-title" href="https://arxiv.org/abs/2308.02773">EduChat: A Large-Scale Language Model-based Chatbot System for Intelligent Education</a><span class="entry-meta">Y. Dan, …, <strong>Jiaju Lin</strong>, et al.</span></div></article>
+  <article><aside>IJCAI 2022</aside><div><a class="entry-title" href="https://www.ijcai.org/proceedings/2022/0586">CUP: Curriculum Learning based Prompt Tuning for Implicit Event Argument Extraction</a><span class="entry-meta"><strong>Jiaju Lin</strong>, Q. Chen, J. Zhou, J. Jin, L. He (first author)</span></div></article>
+  <article><aside>ACL-IJCNLP 2021</aside><div><a class="entry-title" href="https://aclanthology.org/2021.semeval-1.158/">ECNUICA at SemEval-2021 Task 11: Schema based Information Extraction</a><span class="entry-meta"><strong>Jiaju Lin</strong>, J. Ling, Z. Wang, J. Liu, Q. Chen, L. He (first author · SemEval Top 2)</span></div></article>
+
+  <div class="section-head" id="background">
+    <h2>Background</h2>
+    <a href="Jiaju_Lin_CV.pdf">Full CV (PDF) →</a>
+  </div>
+  <article><aside>2023 – Present</aside><div><span class="entry-title">Pennsylvania State University</span><span class="entry-meta">PhD Candidate in Educational Psychology · AI + Learning Science</span></div></article>
+  <article><aside>2022 – 2023</aside><div><span class="entry-title">ByteDance</span><span class="entry-meta">AI Research Intern, Shanghai · Multimodal audio-text models</span></div></article>
+  <article><aside>2020 – 2023</aside><div><span class="entry-title">East China Normal University</span><span class="entry-meta">M.Eng. in Computer Science · National Scholarship (6/440)</span></div></article>
+</div>
 </main>
-<footer><a href="mailto:jjl7137@psu.edu">jjl7137@psu.edu</a><a href="#start">Back to the portrait ↑</a></footer>
+<footer><a href="mailto:jjl7137@psu.edu">jjl7137@psu.edu</a><a href="blog.html">Tech Blogs</a><a href="#top">Top ↑</a></footer>
 <script src="life-core.js"></script>
 <script src="life-render.js"></script>
 <script src="life.js"></script>

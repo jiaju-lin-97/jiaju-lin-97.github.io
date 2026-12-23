@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Use the text itself as the timeline, including direct links and backward reading.
-const chapters=[...document.querySelectorAll('section')]
+const chapters=[...document.querySelectorAll('.story section')]
 const canvas=document.querySelector('canvas')
 const time=document.getElementById('time')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -14,11 +14,9 @@ const copy={
   L:['The Wake','How does intelligence emerge from simple rules?','As you scroll, watch the right edge of my portrait. Follow one cluster of five cells.']
 }
 const [title,question,intro]=copy[edition]
-document.title=title+' · Jiaju Lin'
 document.querySelector('#question').textContent=question
-document.querySelector('#invitation').textContent=intro
 document.querySelector('meta[name=theme-color]').content=palettes[edition][0]
-if(edition==='L'){
+if(edition==='L'&&!researchLayout){
   document.querySelector('#agents h2').textContent='A small change leaves a long trail.'
   document.querySelector('#agents p').textContent+=' The dim cells show where life has been.'
 }
@@ -38,7 +36,6 @@ if(researchLayout){
       svg.append(square)
     }
   })
-  document.querySelector('#invitation').textContent='Five cells can move together even though each one only counts its neighbors. You’ll find them in my portrait.'
 }
 let positions=[],target=0,position=0,renderer,scheduled=false,manual=null
 function measure(){
@@ -66,7 +63,7 @@ function draw(){
   generation.textContent=detail
   canvas.setAttribute('aria-label',p<1?'Jiaju Lin’s portrait in gliders':label+', '+detail)
   const current=Math.round(p)
-  document.querySelectorAll('header nav a').forEach((link,i)=>{
+  document.querySelectorAll('header nav[aria-label="Story"] a').forEach((link,i)=>{
     if(i+1===current)link.setAttribute('aria-current','step')
     else link.removeAttribute('aria-current')
   })

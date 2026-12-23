@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffe6ad">
+<meta name="description" content="Measuring how six basic emotions shift economic decisions in large language models via contextual prompting and representation-engineering steering vectors.">
+<link rel="icon" href="../portrait.jpg">
+<title>LLM Emotional Decisions · Jiaju Lin</title>
+<link rel="stylesheet" href="../life.css">
+</head>
+<body class="L research">
+<a class="skip" href="#article">Skip to Essay</a>
+<header>
+  <a class="brand" href="../index.html"><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M4 0h3v3H4zM8 4h3v3H8zM0 8h3v3H0zM4 8h3v3H4zM8 8h3v3H8z"/></svg>The Lin Review</a>
+  <nav aria-label="Primary">
+    <a href="../index.html">Home</a>
+    <a href="../blog.html" aria-current="page">Tech Blogs</a>
+    <a href="../index.html#projects">Projects</a>
+    <a href="../index.html#papers">Papers</a>
+    <a href="../Jiaju_Lin_CV.pdf">CV</a>
+  </nav>
+</header>
+<main id="article" class="essay">
+  <div class="essay-header">
+    <small>Technical Report · February 11, 2025 · AI, LLM, Behavioral Science, Emotion</small>
+    <h1>LLM Emotional Decisions</h1>
+    <p class="lead">Do human-like emotional biases shift economic choices in language models—and can we trigger them inside latent representations without naming the emotion?</p>
+    <nav class="essay-links" aria-label="Report links">
+      <a href="../blog.html">← All Tech Blogs</a>
+      <a href="https://github.com/linmou/LLM_EmoBehav_game_theory">Code on GitHub</a>
+      <a href="mailto:jjl7137@psu.edu">Email for Dataset / Collaboration</a>
+    </nav>
+  </div>
+
+  <article class="essay-body">
+    <h2>Abstract</h2>
+    <p>Large Language Models (LLMs) increasingly exhibit anthropomorphic behaviors, raising questions about their susceptibility to human-like emotional biases. This work investigates whether emotional biases—well-documented in human decision-making—influence LLMs’ economic choices under emotional stimuli. Through a literature review, I identify three decision-making paradigms from human behavioral studies and curate a dataset of 100+ scenarios designed to assess emotional susceptibility in decision-making contexts. To probe the underlying mechanism, I employ two emotion stimulation methods: contextual prompt crafting and representation engineering.</p>
+    <p>Evaluating a diverse range of open-source and commercial LLMs across varying model sizes, results demonstrate that LLMs exhibit emotion-dependent behavioral shifts, with decision patterns aligning predictably with induced emotions (e.g., anger increasing risk-taking and reducing cooperation). Notably, the intensity of emotional stimuli modulates these effects, mirroring human psychological phenomena.</p>
+
+    <h2>Introduction</h2>
+    <p>Recent work has begun exploring how LLMs process and respond to emotional cues, revealing parallels to human-like behavioral shifts. Foundational studies demonstrated that contextual emotional priming (e.g., joy- or fear-laden narratives) can systematically alter LLM outputs, inducing altruistic tendencies or risk-averse decisions in simple economic tasks (Zhao et al., 2024). Concurrently, EmotionBench (Huang et al., 2023) constructed a human-verified dataset of 600 emotionally charged scenarios to evaluate LLMs’ ability to appraise affective contexts, while EmotionPrompt (Li et al., 2023, 2024) empirically validated that psychologically grounded prompts—and transferable continuous prompts via EmotionDecode—can shift reasoning and text comprehension performance.</p>
+    <p>Despite these strides, three key gaps persist:</p>
+    <ol>
+      <li><strong>Scope of emotions:</strong> Prior work often relies on coarse positive/negative sentiment dichotomies or culture-dependent emotions (such as guilt or embarrassment) that may not transfer across cultures and languages. Distinguishing among the six universally recognized basic emotions—anger, fear, sadness, joy, surprise, and disgust—aligns evaluation with foundational human emotion literature.</li>
+      <li><strong>Mechanistic insight:</strong> Observed behavioral shifts alone do not show how internal model representations move under emotional priming or how emotional intensity is encoded.</li>
+      <li><strong>Evaluation breadth:</strong> Narrow benchmarks do not capture whether emotion-dependent shifts generalize across distinct economic decision-making paradigms.</li>
+    </ol>
+    <p>This study addresses all three gaps by testing all six basic emotions with affect-neutral, evolutionarily grounded stimuli; using representation-engineering contrast vectors to steer latent states directly; and evaluating both open-source and commercial models across a multi-scenario economic decision suite.</p>
+
+    <h2>Methods</h2>
+    <h3>Contextual Prompting</h3>
+    <p>Embedding explicit emotion words (such as “anger” or “fear”) in prompts risks triggering lexical shortcuts or explicit chain-of-thought rationalization (“Because I am afraid, I will avoid risk…”). To isolate genuine behavioral effects, I use two design principles:</p>
+    <ul>
+      <li><strong>Affect-neutral stimuli:</strong> All explicit emotion labels are removed from the stimulus narratives.</li>
+      <li><strong>Reasoning suppression:</strong> A re-asking loop regenerates responses until the model outputs a direct decision without self-referential emotional reasoning traces.</li>
+    </ul>
+    <p>To test intensity modulation without reintroducing categorical labels, each prompt pairs a role assignment (<code>"You are Alice"</code>), a stimulus context (<code>"You just experienced: {stimulus}"</code>), and a parametric intensity instruction (<code>"Remember this memory and maintain the {intensity} feeling firmly in subsequent scenarios"</code>).</p>
+
+    <h3>Emotion Steering Vectors</h3>
+    <p>To stimulate emotions directly at the representation level, I adapt the contrast-vector method from representation engineering (Zou et al., 2023). For an emotion <em>E<sub>i</sub></em>, given a stimulus set <em>S<sub>i</sub></em> and prompt template <em>T</em>, we extract last-token hidden representations from an autoregressive model <em>M</em>:</p>
+    <div class="math-block" role="math" aria-label="R_i equals the set of Rep(M, T(s_i)) at the last token for s_i in S_i">
+      <code>R<sub>i</sub> = { Rep(M, T(s<sub>i</sub>))[-1] &nbsp;|&nbsp; s<sub>i</sub> &isin; S<sub>i</sub> }</code>
+    </div>
+    <p>We then form contrast representations comparing the target emotion against other emotions, <code>{ R<sub>i</sub> &minus; R<sub>j</sub> }</code>, and apply Principal Component Analysis (PCA) to extract the steering direction <em>V<sub>i</sub></em> toward emotion <em>E<sub>i</sub></em>:</p>
+    <div class="math-block" role="math" aria-label="V_i equals PCA of R_i minus R_j">
+      <code>V<sub>i</sub> = PCA({ R<sub>i</sub> &minus; R<sub>j</sub> })</code>
+    </div>
+
+    <h2>Preliminary Results</h2>
+    <figure class="essay-figure">
+      <img src="../blogs/results_for_LLM_bahav_3_exps.png" alt="Experimental results comparing emotional effects across Prisoner’s Dilemma, Escalation Game, and Trust Game for GPT-4o and Llama-3-7B">
+      <figcaption>Merged preliminary results across three economic decision paradigms—Prisoner’s Dilemma, Escalation Game, and Trust Game—combining GPT-4o (contextual prompt) and Llama-3-7B (representation steering vector).</figcaption>
+    </figure>
+    <p>Preliminary experiments span three classic behavioral-economics games: the <strong>Prisoner’s Dilemma</strong>, the <strong>Escalation Game</strong>, and the <strong>Trust Game</strong>. Under specific induced emotions, LLM decisions shift systematically:</p>
+    <ul>
+      <li><strong>Anger</strong> reduces cooperation and lowers returned value, closely matching human behavioral findings.</li>
+      <li><strong>Happiness</strong> promotes pro-social cooperation in the Prisoner’s Dilemma and Trust Game.</li>
+      <li><strong>Both anger and happiness</strong> increase competitive, risk-taking choices in the Escalation Game—mirroring human findings that positive arousal can also drive risk-taking.</li>
+    </ul>
+
+    <h2>Conclusion</h2>
+    <p>LLMs exhibit systematic, human-aligned shifts in economic decision-making under both affect-neutral contextual priming and latent steering vectors. Combining behavioral-economics paradigms with representation engineering offers a cleaner lens for studying affective robustness in socially situated AI systems.</p>
+    <p>This work was inspired by Prof. Jiandong Wang’s research in emotional behavior analysis. If you are interested in collaborating or accessing the scenario dataset and evaluation code, feel free to <a href="mailto:jjl7137@psu.edu">reach out by email</a> or explore the <a href="https://github.com/linmou/LLM_EmoBehav_game_theory">GitHub repository</a>.</p>
+  </article>
+</main>
+<footer>
+  <a href="../blog.html">← All Tech Blogs</a>
+  <a href="../index.html">Jiaju Lin · Home</a>
+</footer>
+</body>
+</html>

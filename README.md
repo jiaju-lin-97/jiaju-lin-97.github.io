@@ -1,10 +1,13 @@
-<!-- Updated 2026-12-17 against commit 7a8b045 -->
-# Jiaju Lin’s research homepage
+<!-- Updated 2026-12-23 against commit 02ffd02 -->
+# Jiaju Lin’s personal homepage
 
 This repository hosts the personal site at https://jiaju-lin-97.github.io/.
 
 Preview the site with `python3 -m http.server 8747 --bind 127.0.0.1` and open http://127.0.0.1:8747/.
 
-Edit the research narrative in `index.html` and the opening copy in `life.js`. Replace `portrait.jpg` to update the photograph. The renderer uses a centered square crop.
-
-`life.css` controls the layout. `life-core.js` computes Conway’s Game of Life, `life-render.js` draws the portrait and cells, and `life.js` synchronizes them with scrolling.
+## Structure
+- `index.html`: Main homepage with the scroll-driven Conway’s Game of Life portrait, persistent highlights pre-show, unified **Projects & Tech Blogs**, **Selected Publications**, and **Background**.
+- `blog.html`: Tech Blogs index linking to interactive reports and technical essays.
+- `reports/`: Standalone technical blogs and interactive reports (`2026-12-13-learning-tracking-blog/` and `llm-emotional-decisions.html`).
+- `life.css`, `life-core.js`, `life-render.js`, `life.js`: Styling and scroll-synchronized Conway’s Game of Life renderer (`portrait.jpg` uses a centered square crop).
+- `Jiaju_Lin_CV.pdf`: Public CV linked from the site header, hero, and background section.

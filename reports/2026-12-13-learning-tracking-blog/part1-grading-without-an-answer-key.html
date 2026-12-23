@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grading Without an Answer Key</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single reading column (~66ch) with full-bleed figure bands; tutor = teal, classifier = ochre, red pen = disagreement. */
+:root{
+  --paper:#F3F5F4; --card:#FFFFFF; --ink:#14222A; --muted:#566870; --rule:#D5DDDB;
+  --tutor:#1D6E77; --cls:#A86E12; --pen:#C0352E; --ghost:#9AA9AD; --soft:#E6ECEA;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"Newsreader", Georgia, "Times New Roman", serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1619; --card:#152126; --ink:#E4EBE9; --muted:#97A8AC; --rule:#26353A;
+  --tutor:#57B6BF; --cls:#E2A84C; --pen:#F26C62; --ghost:#5F7176; --soft:#1B2A2F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1619; --card:#152126; --ink:#E4EBE9; --muted:#97A8AC; --rule:#26353A;
+  --tutor:#57B6BF; --cls:#E2A84C; --pen:#F26C62; --ghost:#5F7176; --soft:#1B2A2F; color-scheme:dark}
+*{box-sizing:border-box}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.18rem;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.col{max-width:66ch;margin:0 auto}
+.wide{max-width:980px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.08;text-wrap:balance;letter-spacing:-0.01em}
+h1{font-size:clamp(2.4rem,6vw,4.1rem);font-weight:800;margin:0}
+h2{font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;margin:3.4rem 0 0.8rem}
+h3{font-size:1.2rem;font-weight:700;margin:2rem 0 0.4rem}
+p{margin:0 0 1.05rem}
+a{color:var(--tutor)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cls);outline-offset:2px}
+.kicker{font-family:var(--mono);font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
+.dek{font-size:1.35rem;color:var(--muted);margin-top:1rem;max-width:58ch}
+header.hero{padding-block:3.2rem 1.4rem}
+.byline{font-family:var(--mono);font-size:0.8rem;color:var(--muted);margin-top:1.2rem}
+.mono{font-family:var(--mono);font-size:0.86em}
+.num{font-variant-numeric:tabular-nums}
+.pen{color:var(--pen)} .tut{color:var(--tutor)} .clsc{color:var(--cls)}
+blockquote{margin:1.4rem 0;padding:0 0 0 1.1rem;border-left:3px solid var(--pen);font-style:italic;color:var(--ink)}
+figure{margin:2rem 0}
+figcaption{font-family:var(--mono);font-size:0.78rem;color:var(--muted);margin-top:0.6rem;line-height:1.5}
+.fig{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:1.2rem;overflow-x:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .m{fill:var(--muted)}
+ul,ol{padding-left:1.3rem;margin:0 0 1.1rem} li{margin-bottom:0.45rem}
+hr.sec{border:none;border-top:1px solid var(--rule);margin:3rem 0 0}
+
+/* grading widget */
+.grader{display:grid;grid-template-columns:1.1fr 1fr;gap:1.2rem;align-items:start}
+@media (max-width:760px){.grader{grid-template-columns:1fr}}
+.grader>*{min-width:0}
+.replies{display:flex;flex-direction:column;gap:0.5rem}
+.reply{font:inherit;font-size:1rem;text-align:left;background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:0.6rem 0.8rem;cursor:pointer}
+.reply[aria-pressed="true"]{border-color:var(--tutor);box-shadow:inset 3px 0 0 var(--tutor)}
+.reply small{display:block;font-family:var(--mono);font-size:0.72rem;color:var(--muted);margin-top:0.15rem}
+.modes{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.9rem}
+.mode{font-family:var(--mono);font-size:0.78rem;padding:0.4rem 0.7rem;border-radius:99px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.mode[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ladder{display:flex;flex-direction:column;gap:0.4rem}
+.wlabel{font-family:var(--mono);font-size:0.74rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin:0 0 0.45rem}
+.wlabel+.ladder,.wlabel+.replies,.wlabel+.modes{margin-top:0}
+.legend{font-family:var(--mono);font-size:0.72rem;color:var(--muted);margin:0.5rem 0 0;line-height:1.5}
+.verdict{display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap;margin-top:0.9rem}
+.verdict .stamp{margin-top:0}
+.scene{font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,3.2vw,2.1rem);line-height:1.08;letter-spacing:-0.01em;text-wrap:balance;margin:0 0 0.6rem}
+.kpline{font-family:var(--mono);font-size:0.78rem;color:var(--muted);line-height:1.5;margin:0 0 1.1rem}
+.rung{display:flex;justify-content:space-between;align-items:center;gap:0.6rem;padding:0.55rem 0.75rem;border-radius:7px;border:1px dashed var(--rule);font-family:var(--mono);font-size:0.82rem;color:var(--muted);transition:background .25s,color .25s,border-color .25s}
+.rung.on{background:var(--soft);border-style:solid;border-color:var(--tutor);color:var(--ink)}
+.rung.inferred{border-style:solid;border-color:var(--tutor);color:var(--ink);background:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 12px)}
+.rung .tag{font-size:0.7rem}
+.stamp{margin-top:0.9rem;display:inline-block;font-family:var(--display);font-weight:800;letter-spacing:0.06em;font-size:1.05rem;padding:0.35rem 0.8rem;border:2.5px solid currentColor;border-radius:6px;transform:rotate(-2.5deg)}
+.stamp.partial{color:var(--pen)} .stamp.covered{color:var(--tutor)} .stamp.none{color:var(--ghost)}
+.note{font-size:0.98rem;color:var(--muted);margin-top:0.7rem}
+
+/* compare cards */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:640px){.duo{grid-template-columns:1fr}}
+.duo>div{min-width:0;padding:1rem;border-radius:10px;border:1px solid var(--rule);background:var(--card)}
+.duo h4{font-family:var(--mono);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin:0 0 0.5rem;font-weight:600}
+.duo .q{font-family:var(--mono);font-size:0.9rem}
+.check{color:var(--tutor);font-weight:600} .qmark{color:var(--pen);font-weight:600}
+
+.wrapbar{display:flex;gap:3px;margin:0.2rem 0 0}
+.wrapbar span{flex:1;height:38px;border-radius:3px;background:var(--pen)}
+.wrapbar span.ok{background:var(--ghost)}
+.wrapkey{display:grid;grid-template-columns:18fr 4fr;gap:3px;font-family:var(--mono);font-size:0.74rem;line-height:1.4;margin-top:0.4rem}
+.wrapkey div{border-top:2px solid var(--pen);padding-top:0.35rem;color:var(--pen);font-weight:600;min-width:0}
+.wrapkey div.ok{border-color:var(--ghost);color:var(--muted);text-align:right;white-space:nowrap}
+.wrapstats{display:flex;flex-wrap:wrap;gap:0.4rem 1.6rem;margin-top:1rem;font-family:var(--mono);font-size:0.8rem;color:var(--muted)}
+.wrapstats b{font-family:var(--display);font-size:1.5rem;color:var(--ink);margin-right:0.35rem;font-variant-numeric:tabular-nums}
+.wrapstats .pen b{color:var(--pen)}
+
+.timeline{list-style:none;padding:0;margin:1.2rem 0;border-left:2px solid var(--rule)}
+.timeline li{position:relative;padding:0 0 1.2rem 1.2rem}
+.timeline li::before{content:"";position:absolute;left:-7px;top:0.45rem;width:12px;height:12px;border-radius:50%;background:var(--card);border:2px solid var(--cls)}
+.timeline .when{font-family:var(--mono);font-size:0.76rem;color:var(--muted);display:block}
+.lessons{counter-reset:l;list-style:none;padding:0}
+.lessons li{counter-increment:l;position:relative;padding-left:2.4rem;margin-bottom:1rem}
+.lessons li::before{content:counter(l);position:absolute;left:0;top:0;font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1;color:var(--pen)}
+.next{margin-top:3rem;padding:1.3rem;border-radius:10px;background:var(--ink);color:var(--paper)}
+.next a{color:var(--paper);font-family:var(--display);font-weight:700;font-size:1.3rem}
+.next .kicker{color:var(--ghost)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.8rem}
+.tiles>div{min-width:0;padding:0.9rem 1rem;border-radius:10px;background:var(--card);border:1px solid var(--rule)}
+.tiles b{display:block;font-family:var(--display);font-size:2rem;line-height:1.05;font-variant-numeric:tabular-nums}
+.tiles span{font-family:var(--mono);font-size:0.74rem;color:var(--muted);line-height:1.4;display:block;margin-top:0.3rem}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--card)}
+table.ledger{border-collapse:collapse;width:100%;min-width:760px;font-family:var(--mono);font-size:0.78rem}
+.ledger th,.ledger td{padding:0.55rem 0.7rem;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+.ledger th{color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;font-size:0.7rem}
+.ledger td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ledger tr:last-child td{border-bottom:none}
+.ledger .ship{color:var(--tutor);font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.6rem}
+.chip{min-width:0;padding:0.7rem 0.85rem;border-radius:8px;border:1px solid var(--rule);background:var(--card);font-size:0.98rem}
+.chip .v{font-family:var(--mono);font-size:0.7rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;display:block;margin-bottom:0.2rem}
+.chip.dead .v{color:var(--pen)} .chip.live .v{color:var(--tutor)}
+.chip.dead{border-left:4px solid var(--pen)} .chip.live{border-left:4px solid var(--tutor)}
+/* threshold explorer */
+.tctl{display:flex;flex-wrap:wrap;align-items:center;gap:0.6rem 1.2rem;margin:0.4rem 0 0.8rem;font-family:var(--mono);font-size:0.8rem}
+.tctl label{color:var(--muted)}
+.tctl input[type=range]{flex:1 1 260px;min-width:0;accent-color:var(--ink)}
+.tread{display:flex;flex-wrap:wrap;gap:0.4rem 1.4rem;font-family:var(--mono);font-size:0.8rem;color:var(--muted);margin-top:0.3rem}
+.tread b{font-family:var(--display);font-size:1.35rem;color:var(--ink);margin-right:0.3rem;font-variant-numeric:tabular-nums}
+.tread .pen b{color:var(--pen)} .tread .cls b{color:var(--cls)}
+.presets{display:flex;gap:0.4rem;flex-wrap:wrap}
+.presets button{font-family:var(--mono);font-size:0.74rem;padding:0.3rem 0.6rem;border-radius:99px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+/* audit */
+.auditgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem}
+@media (max-width:760px){.auditgrid{grid-template-columns:1fr}}
+.auditgrid>*{min-width:0}
+.waffle{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;max-width:420px}
+.waffle span{aspect-ratio:1;border-radius:3px}
+.waffle .c{background:var(--tutor)} .waffle .g{background:var(--pen)} .waffle .a{background:var(--ghost)}
+.waffle .s{background:repeating-linear-gradient(135deg,var(--ghost) 0 3px,transparent 3px 6px);outline:1px solid var(--ghost);outline-offset:-1px}
+.wkey{display:flex;flex-wrap:wrap;gap:0.3rem 1rem;font-family:var(--mono);font-size:0.74rem;color:var(--muted);margin-top:0.6rem}
+.wkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:0.35rem;vertical-align:-1px}
+.pat h4{font-family:var(--mono);font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;margin:0 0 0.4rem;font-weight:600}
+.pat ul{list-style:none;padding:0;margin:0 0 1rem;font-size:0.95rem}
+.pat li{padding:0.35rem 0 0.35rem 0.7rem;border-left:3px solid var(--rule);margin-bottom:0.3rem}
+.pat.cl h4{color:var(--tutor)} .pat.cl li{border-color:var(--tutor)}
+.pat.gd h4{color:var(--pen)} .pat.gd li{border-color:var(--pen)}
+.pat small{font-family:var(--mono);font-size:0.72rem;color:var(--muted)}
+.src{font-size:0.9rem;color:var(--muted)}
+.src code{font-family:var(--mono);font-size:0.78rem;word-break:break-all}
+.sitenav{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:0.8rem}
+.sitenav a{text-decoration:none;color:var(--muted)}
+.sitenav a:hover{color:var(--tutor);text-decoration:underline}
+.sitenav .navlinks{display:flex;gap:1.1rem;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="sitenav col" aria-label="Site">
+  <a href="../../index.html">← Jiaju Lin</a>
+  <span class="navlinks"><a href="../../blog.html">Tech Blogs</a><a href="part2-attention-belongs-upstream.html">Part 2 →</a></span>
+</nav>
+
+<header class="hero col">
+  <div class="kicker">Part 1 of 2 · Learning-state tracking</div>
+  <h1>Grading Without an Answer Key</h1>
+  <p class="dek">How two language models learned to agree on whether a student had learned something, in a subject where nobody can write down the right answer.</p>
+  <div class="byline">Jiaju Lin · Online-safety tutor · phishing &amp; privacy scenarios · Dec 2026</div>
+</header>
+
+<section class="wide">
+  <figure>
+    <div class="fig">
+      <div class="kicker" style="margin-bottom:0.8rem">Try it · grade one student response</div>
+      <div class="grader">
+        <div>
+          <p class="scene">About to post a photo from the cinema. <span class="pen">Safe?</span></p>
+          <p class="kpline">An AI tutor is teaching one <strong>knowledge point (KP)</strong>: a photo can reveal where you are right now. The student has learned it once they show all three:<br><strong>Observation</strong> spots the cinema sign in the photo<br><strong>Understanding</strong> sees that it tells strangers where they are<br><strong>Behavior</strong> waits to post until after leaving</p>
+          
+          <div class="wlabel">1 · Student response</div>
+          <div class="replies" role="group" aria-label="Learner reply">
+            <button class="reply" id="r-vague" data-r="vague" aria-pressed="false">"idk, that seems sketchy"<small>a vague verdict</small></button>
+            <button class="reply" id="r-obs" data-r="obs" aria-pressed="false">"the photo shows the cinema sign"<small>names the visible cue</small></button>
+            <button class="reply" id="r-und" data-r="und" aria-pressed="false">"someone could find out where I am right now"<small>explains the risk</small></button>
+            <button class="reply" id="r-beh" data-r="beh" aria-pressed="true">"I'd post it afterwards"<small>jumps straight to the safe action</small></button>
+          </div>
+        </div>
+        <div>
+          <div class="wlabel">2 · Grading rule</div>
+          <div class="modes" role="group" aria-label="Grading rule">
+            <button class="mode" id="m-flat" data-m="flat" aria-pressed="true">Flat checklist</button>
+            <button class="mode" id="m-hier" data-m="hier" aria-pressed="false">Within-KP hierarchy</button>
+          </div>
+          <div class="wlabel">3 · The KP's three tasks</div>
+          <div class="ladder" aria-live="polite">
+            <div class="rung" id="t-obs"><span>Observation · spots the cinema sign</span><span class="tag"></span></div>
+            <div class="rung" id="t-und"><span>Understanding · tells strangers where they are</span><span class="tag"></span></div>
+            <div class="rung" id="t-beh"><span>Behavior · waits to post until after leaving</span><span class="tag"></span></div>
+          </div>
+          <p class="legend">shown = said directly · implied = credited from a deeper answer · open = still to ask</p>
+          <div class="verdict"><span class="wlabel" style="margin:0">KP verdict</span><div id="stamp" class="stamp partial">PARTIAL</div></div>
+          <p class="note" id="gnote"></p>
+        </div>
+      </div>
+    </div>
+    <figcaption>The same learner reply gets a different verdict depending on the grading rule. The example follows the Movie Meetup room, where a real learner answered "afterwards" and was held at partial.</figcaption>
+  </figure>
+</section>
+
+<article class="col">
+<h2>Subjects without an answer key</h2>
+<p>In math or physics, grading is mostly lookup. The student solves for <span class="mono">x</span>, you compare the number with a key, and you know whether to move on. You can score a response against a standard answer and trust the score.</p>
+<p>Literacy, art, literature, politics and social skills do not work like that. Neither do cyberbullying and online safety, the subjects our tutor teaches. There is rarely one correct sentence. Learners also do not pick up knowledge points one by one. They arrive with half-formed intuitions, and in a single reply they may skip a surface cue, jump to a safe action, touch two concepts and leave a third unfinished. Progress hops between knowledge points, which makes it hard to say how much someone has already learned.</p>
+</article>
+
+<section class="wide"><figure><div class="duo">
+  <div><h4>STEM item</h4><p class="q">Solve 3x + 2 = 14</p><p class="q">Learner: <strong>x = 4</strong></p><p class="q"><span class="check">✓ matches key</span>, move on</p></div>
+  <div><h4>Online-safety item</h4><p class="q">Your friend posts a screenshot mocking a classmate. What now?</p><p class="q">Learner: <strong>"report it"</strong></p><p class="q"><span class="qmark">? one of several valid actions.</span> Did they notice the harm? Do they know why it matters?</p></div>
+</div><figcaption>"report it" is a real learner reply from our cyberbullying room. Our own reference label called it Covered. A calibrated judge gave it p = 0.02.</figcaption></figure></section>
+
+<article class="col">
+<p>That turns learning-state tracking into a balancing act with a failure on each side:</p>
+<ul>
+  <li><strong>Too loose</strong>, and the tutor wraps up while the learner is still guessing.</li>
+  <li><strong>Too strict</strong>, and the tutor drags a learner who already knows the right action back through warm-up questions. Many learners believe they understood the topic before the session started. To them a strict tracker feels like a repetitive bot.</li>
+</ul>
+<p>Our platform runs two models. A <span class="tut"><strong>tutor</strong></span> holds a short, peer-style dialogue. A <span class="clsc"><strong>classifier</strong></span> marks each knowledge point (KP) as <span class="mono">pending</span>, <span class="mono">partially_covered</span> or <span class="mono">covered</span>. When they disagree, users see it. In November production, the tutor sent 22 wrap-up turns across 17 rooms, and 18 of them went out while the classifier still had KPs open, 37 open items in total.</p>
+</article>
+
+<section class="wide"><figure><div class="fig">
+  <p class="scene">18 of 22 goodbyes came <span class="pen">too early.</span></p>
+  <svg id="split" viewBox="0 0 900 260" width="100%" role="img" aria-label="Before the fix: each learner message goes to the classifier, which runs three votes and updates the learner's progress checklist, and to the tutor, which judges completion from the dialogue. The tutor received the progress labels only as advisory context, and nothing compared a wrap-up against the checklist before it was sent." style="margin-bottom:1rem"></svg>
+  <div class="wrapbar" role="img" aria-label="22 wrap-up turns: 18 sent while the classifier still had knowledge points open, 4 with everything closed">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="ok"></span><span class="ok"></span><span class="ok"></span><span class="ok"></span>
+  </div>
+  <div class="wrapkey"><div>18 · tutor said goodbye, classifier still had KPs open</div><div class="ok">4 · agreed</div></div>
+  <div class="wrapstats"><span><b>22</b>wrap-up turns</span><span><b>17</b>rooms</span><span class="pen"><b>37</b>KPs left open</span></div>
+</div><figcaption>Top: the production pipeline before the fix (classifier <span class="mono">assessment-api</span> v25, tutor prompt of 2026-11-15). The tutor prompt called the progress labels "supporting context" and told it to prioritize the dialogue history when the two conflict. Bottom: each block is one wrap-up turn the tutor sent. Red = the learner was told they were done while the progress tracker still showed unfinished KPs. November 2026 production audit.</figcaption></figure></section>
+
+<article class="col">
+<p>This post covers the four structural changes that fixed it, over several weeks of simulated sessions, blind double-labeled benchmarks (κ 0.90–0.96) and replays of real rooms.</p>
+
+<h2>1 · A confident judge that disagrees with you is an X-ray</h2>
+<p>Our first idea was to swap the categorical classifier for a calibrated yes/no probability model (internally, <em>Jev</em>) plus a tuned threshold. If the classifier is noisy, a calibrated probability should be easier to tune.</p>
+<p>It wasn't better. On a 21-turn production panel with 98 KP decisions, Jev was nearly deterministic: no repetition moved more than 0.07 from its mean. Its ranking was weak, though, with AUC 0.77, and its honest leave-one-case-out accuracy of 88/98 did not beat the existing classifier (87–92/98). Labelling everything "not covered" already scored 90/98.</p>
+<p>Here is what tuning the threshold looked like. Each dot below is one of the 98 KP decisions, placed at Jev's mean probability over three repetitions and grouped by its gold label. The shaded curves are the probability distribution of each group. Any threshold you draw turns every dot to its right into a "Covered" call.</p>
+</article>
+
+<section class="wide"><figure><div class="fig">
+  <div class="kicker" style="margin-bottom:0.4rem">Try it · move the threshold</div>
+  <div class="tctl">
+    <label for="jt">threshold <b id="jtv" class="num" style="color:var(--ink)">0.81</b></label>
+    <input type="range" id="jt" min="0.01" max="0.99" step="0.01" value="0.81" aria-label="Coverage threshold">
+    <div class="presets" role="group" aria-label="Threshold presets">
+      <button type="button" id="jp50" data-t="0.5">0.50</button>
+      <button type="button" id="jp70" data-t="0.7">0.70</button>
+      <button type="button" id="jp81" data-t="0.81">0.81 frozen</button>
+      <button type="button" id="jp85" data-t="0.85">0.85</button>
+    </div>
+  </div>
+  <svg id="jdist" viewBox="0 0 900 360" width="100%" role="img" aria-label="Distribution of Jev probabilities for Covered, Partial and No-event gold labels, with an adjustable threshold"></svg>
+  <div class="tread" aria-live="polite">
+    <span><b id="jc">91</b>/ 98 correct</span>
+    <span class="cls"><b id="jfc">0</b>false covered</span>
+    <span class="pen"><b id="jmc">7</b>missed covered</span>
+    <span><b>90</b>/ 98 if you call everything "not covered"</span>
+  </div>
+  <svg id="jcurve" viewBox="0 0 900 210" width="100%" role="img" aria-label="Errors as a function of threshold" style="margin-top:0.8rem"></svg>
+</div><figcaption>21 production-derived turns, 98 KP decisions, 3 repetitions each (largest deviation from the mean 0.067). Selection rule fixed before scoring: fewest errors on the panel, ties to the higher threshold, which gave 0.81, frozen before any holdout call. Re-selecting the threshold with each case left out gave 0.72–0.99 and an honest 88/98. The 6-case synthetic holdout scored 28/28, too easy to tell the methods apart.</figcaption></figure></section>
+
+<article class="col">
+<p>The distributions overlap too much for any threshold to work. Half of the 8 Covered decisions score below 0.5, while 17 of the 90 non-covered decisions score above it. The frozen threshold catches only 1 of the 8 Covered decisions and beats "never say covered" by a single decision. A threshold of 0.70 ties it at 91, trading two false credits for two more catches.</p>
+<p>The useful signal was the <strong>gap between Jev's confidence and our gold label</strong>. Look at where they disagree most:</p>
+</article>
+
+<section class="wide"><figure><div class="fig"><svg id="jev" viewBox="0 0 900 300" width="100%" role="img" aria-label="Jev probability versus gold label for four knowledge-point decisions"></svg></div>
+<figcaption>Dot = Jev mean probability of "covered". Ring = gold label (Covered drawn at 1, Partial at 0.5). Red line = the gap. Panel mean p: 0.48 for Covered references, 0.29 for Partial, 0.21 for no event.</figcaption></figure></section>
+
+<article class="col">
+<p>The Nintendo and Movie rows are the same kind of answer. Both learners gave a behavior-only reply and never stated the KP's observation. Our labels called one Covered and the other Partial. Jev ranked them in the opposite order (0.20 and 0.77). A threshold cannot fix that. The standard itself had not decided whether an alternative remedy, or an observation implied by the right action, counts as evidence.</p>
+<p>A follow-up audit made the point sharper. Two blind auditors reviewed 60 sampled cases where the classifier said Covered and gold said no. They sided with the <em>classifier</em> in 29 and with gold in 27, with one left ambiguous (the auditors disagreed on the other three).</p>
+</article>
+
+<section class="wide"><figure><div class="fig">
+  <div class="auditgrid">
+    <div>
+      <div class="kicker" style="margin-bottom:0.6rem">60 audited disagreements · who was right?</div>
+      <div class="waffle" role="img" aria-label="60 cases: classifier right 29, gold right 27, ambiguous 1, auditors split 3" id="waffle"></div>
+      <div class="wkey"><span><i style="background:var(--tutor)"></i>classifier right · 29</span><span><i style="background:var(--pen)"></i>gold right · 27</span><span><i style="background:var(--ghost)"></i>ambiguous · 1</span><span><i style="background:repeating-linear-gradient(135deg,var(--ghost) 0 3px,transparent 3px 6px)"></i>auditors split · 3</span></div>
+      <p class="note">Sample: 5 cases per arm × missing-part type, drawn from every "classifier said Covered, gold said no" turn in the first 180-session round. Most of those turns missed exactly one required part: behavior in 35–44%, observation in 20–34%. Two blind auditors agreed on 57 of 60.</p>
+    </div>
+    <div>
+      <div class="pat cl"><h4>Classifier right, gold too strict · rewrite the key</h4><ul>
+        <li>An answer to a tutor question that names a visible detail<br><small>the question supplies the context; the answer still counts</small></li>
+        <li>A check the learner actually performed<br><small>counts as the "check X" behavior</small></li>
+      </ul></div>
+      <div class="pat gd"><h4>Gold right, classifier over-credited · fix the classifier</h4><ul>
+        <li>Compound "check and hide", credited with one half <small>Location KP2</small></li>
+        <li>A vague "the link is weird" <small>Account KP4</small></li>
+        <li>Not clicking, without the positive "stay calm" <small>Account KP1</small></li>
+        <li>An invitation the learner never quoted <small>Movie KP4</small></li>
+        <li>A substituted remedy <small>Location KP1, KP4</small></li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="kicker" style="margin:1.2rem 0 0.4rem">Same 180 sessions, same classifier outputs, rescored with the revised key</div>
+  <svg id="rekey" viewBox="0 0 900 250" width="100%" role="img" aria-label="Accuracy and false-covered rate of four arms under the original and revised answer key"></svg>
+</div>
+<figcaption>Top: the over-credit audit of round 1 (kp-v3-2x2 experiment log). Bottom: round-1 scores under the first and second versions of the labeling guide (results/r1-scores.json and r1-scores-v3.1.json). Nothing about the models changed between the two dots in each row.</figcaption></figure></section>
+
+<article class="col">
+<p>Fixing the key alone raised every arm's accuracy by 5.6 to 13.5 points and cut false covered by 6 to 12 points, with the same transcripts and the same model outputs. So the answer key got revised, five versions in three days. In a subject without a fixed key, that is the normal state of affairs. When a stable evaluator strongly disagrees with your gold labels, stop tuning thresholds and audit the knowledge points and the grading rules.</p>
+
+<h2>2 · Tangled knowledge points manufacture disagreement</h2>
+<p>Once we looked inside the KPs, some of them were plainly overlapping. Account Security Alert had grown to 13 tasks across 5 KPs. "Notice the scary wording", "notice the unofficial sender" and "don't click the link" bled into each other, so the tutor thought a topic was done while the classifier waited for a clause buried in a neighbouring KP.</p>
+<p>We rewrote KPs under strict content rules: one dimension per KP, no overlap, no nesting, observations limited to what is visible in the room, at most 10 tasks per scenario. Then we isolated the effect with a paired closed-loop test. Prompts stayed fixed. The only change was cutting the entangled 13 tasks down to 8.</p>
+</article>
+
+<section class="wide"><figure><div class="fig"><svg id="clean" viewBox="0 0 900 260" width="100%" role="img" aria-label="13 entangled tasks versus 8 cleaned tasks"></svg></div>
+<figcaption>Account Security Alert, 10 closed-loop sessions per arm, scored against blind gold. Prompts unchanged.</figcaption></figure></section>
+
+<article class="col">
+<p>No prompt edits. Untangling the curriculum lifted accuracy by 13.7 points and cut false credit by more than two thirds.</p>
+
+<h2>3 · Give the two models one source of truth</h2>
+<p>In a 2×2 experiment (45 sessions per arm, three scenarios), cleaned KPs plus aligned prompts raised classifier accuracy from 51.9% to 67.3%. Tutor behaviour did not move: <strong>0 of 164 wrap-ups were gold-complete</strong>, in every arm. A more accurate classifier actually widened the disagreement, from 0.81 to 1.84 classifier-open KPs per wrap-up, because the tutor still decided on its own that the conversation felt finished.</p>
+<p>The fix was architectural. We added a consolidation gate between the two models.</p>
+</article>
+
+<section class="wide"><figure><div class="fig"><svg id="gate" viewBox="0 0 900 250" width="100%" role="img" aria-label="Consolidation gate loop between tutor and classifier"></svg></div>
+<figcaption>The classifier owns closing a KP. Conversation history may reopen a covered KP on contradiction. A wrap-up draft with any open KP is rejected and regenerated (up to twice), naming the open KPs.</figcaption></figure></section>
+
+<article class="col">
+<p>With the gate, classifier-open KPs at wrap-up dropped from 1.84 to 0, and the share of KPs the learner had genuinely learned rose from 42% to 67%.</p>
+<p>Two implementation details mattered more than expected:</p>
+<ul>
+  <li><strong>Where the rejection note sits.</strong> In a manual session the gate blocked the same wrap-up three times and the third draft still went out. The note had been appended to the end of a long system prompt, <em>before</em> the conversation. Moving it into a final system message after the dialogue fixed compliance.</li>
+  <li><strong>Failing gracefully.</strong> One malformed classifier vote used to fail the whole three-vote quorum. A fresh retry of just the failed member, plus a deterministic tutor fallback, cut error sessions from 11% to 1%.</li>
+</ul>
+
+<h2>4 · Stop punishing learners for skipping steps</h2>
+<p>With clean KPs and the gate in place, real rooms still showed the repetition trap. In Account Security Alert, the tutor pointed at the scary wording and the learner answered <em>"to get you to click a link."</em> That is understanding of the manipulation. The classifier held the KP at partial because the learner had not quoted the alarming words. In Movie Meetup, a learner who went straight to <em>"afterwards"</em> was held incomplete for not restating the observation and the risk.</p>
+<p>In these subjects that is not sloppy skipping. Inside one knowledge point, the tasks form a shallow-to-deep order:</p>
+</article>
+
+<section class="wide"><figure><div class="fig"><svg id="stairs" viewBox="0 0 900 270" width="100%" role="img" aria-label="Observation, Understanding, Behavior staircase with downward entailment"></svg></div>
+<figcaption>Deeper evidence closes shallower tasks in the same KP. Nothing flows upward and nothing crosses to another KP.</figcaption></figure></section>
+
+<article class="col">
+<p>We wrote one-way, within-KP entailment into the behavior spec, the classifier and the tutor, with two guardrails:</p>
+<ol>
+  <li><strong>No upward entailment and no cross-KP leakage.</strong> Noticing a red banner does not prove understanding. A generic "keep it private" for one KP never closes another.</li>
+  <li><strong>A vague verdict is not understanding.</strong> "Looks fake" or "the link is weird" may show the learner noticed something, or nothing at all. It never counts as understanding, because the learner may be guessing. The tutor probes for the concrete cue instead.</li>
+</ol>
+<p>The candidate (v3.4.2) went up against the shipped baseline (v3.3) on a 26-case boundary suite, where it scored 26/26 against 15/26, and on 120 closed-loop sessions across all six scenarios (3 phishing, 3 privacy; 5 personas × 2 repetitions per arm):</p>
+</article>
+
+<section class="wide"><figure><div class="fig"><svg id="v34" viewBox="0 0 900 330" width="100%" role="img" aria-label="Baseline v3.3 versus within-KP hierarchy v3.4.2 across six scenarios"></svg></div>
+<figcaption>60 sessions per arm, blind gold. Gate blocks count how often the tutor tried to wrap up while the classifier still had KPs open. Released to production on 2026-12-12.</figcaption></figure></section>
+
+<article class="col">
+<p>Sessions got more than a turn shorter (7.60 → 6.42 learner turns), friction between the two models fell by 69%, and missed coverage fell from 11.5% to 1.8%.</p>
+
+<h3>What still isn't solved</h3>
+<ul>
+  <li><strong>Privacy over-credit went up a little.</strong> Phishing false-covered fell from 5.38% to 1.67%, but privacy rose from 3.60% to 4.85% (39 of 804 turns). 27 of those 39 come from one KP in Contact Information Exposure, where the blind labeler wanted explicit digits and the classifier credited "his phone number". One privacy session also failed on invalid classifier output.</li>
+  <li><strong>Simulation is not retention.</strong> Closed-loop persona runs catch state-tracking and dialogue failures quickly. They say nothing about what a real learner remembers a month later.</li>
+</ul>
+
+<h2>Why there is no single "accuracy over time" chart</h2>
+<p>It is tempting to draw one rising line from 51.9% to 91.9%. We deliberately don't. Each step was a paired comparison scored against the answer key of its day, and that key changed four times. The changing key is the story of this post.</p>
+<ol class="timeline">
+  <li><span class="when">Dec 10 · answer key, 1st version</span>Clean KPs + aligned prompts: <span class="num">51.9% → 67.3%</span>. Tutor wrap-ups still 0/164 gold-complete.</li>
+  <li><span class="when">Dec 10 · 2nd version, after the over-credit audit</span>Adding the gate: <span class="num">75% → 79%</span>, classifier-open KPs at wrap-up <span class="num">1.84 → 0</span>.</li>
+  <li><span class="when">Dec 11 · 4th version</span>Strict vs "generous" classifier prompt: <span class="num">84.4% vs 80.0%</span>. Generous lost.</li>
+  <li><span class="when">Dec 12 · 5th version, six scenarios</span>Within-KP hierarchy: <span class="num">78.6% → 91.9%</span>. Shipped.</li>
+</ol>
+
+<h2>What it took</h2>
+<p>Every number above came out of a closed-loop simulation. Five fixed learner personas talk to the real production tutor and classifier, and blind labelers who never see the classifier's output then score every turn. On Dec 10–11 that meant two labelers plus an independent adjudicator; on Dec 12, one blind labeler per session. Over three days, December 10 to 12, that looked like this:</p>
+</article>
+
+<section class="wide"><figure><div class="tiles">
+  <div><b>860</b><span>simulated tutoring sessions across 10 runs</span></div>
+  <div><b>33,000+</b><span>model calls; the Dec 10–11 loops ran under preregistered budgets of 20,000 and 10,000</span></div>
+  <div><b>1,914</b><span>label disputes settled by an independent adjudicator</span></div>
+  <div><b>κ 0.90–0.96</b><span>blind-labeler agreement across 8 labeling rounds</span></div>
+  <div><b>5</b><span>versions of the answer key in three days</span></div>
+</div><figcaption>Calls: loop 1 (~17,850), loop 2 (~6,860), the Dec 11 final run (~3,300), the Jev test (82), and the Dec 12 runs (≥5,547, derived from session traces). Disputes and κ cover the double-labeled Dec 10–11 rounds.</figcaption></figure></section>
+
+<section class="wide"><figure><div class="tablewrap"><table class="ledger">
+  <thead><tr><th>Date</th><th>Run</th><th>Sessions</th><th>Calls</th><th>κ · disputes</th><th>What we learned</th></tr></thead>
+  <tbody>
+  <tr><td>Dec 10</td><td>Jev threshold</td><td class="n">98 decisions</td><td class="n">82</td><td class="n">reference labels</td><td>A calibrated judge is no better; its gap with gold exposes contested labels</td></tr>
+  <tr><td>Dec 10</td><td>2×2 round 1 (KP v3 × aligned)</td><td class="n">180</td><td class="n">5,169</td><td class="n">0.91 · 304</td><td>Classifier +15.5 pts; tutor 0/164 gold-complete wrap-ups</td></tr>
+  <tr><td>Dec 10</td><td>Round 2 (gate, quorum, hybrid)</td><td class="n">180</td><td class="n">6,406</td><td class="n">0.90 · 520</td><td>Gate removes open-KP wrap-ups; learned KPs 42% → 67%</td></tr>
+  <tr><td>Dec 10</td><td>Round 3 (hybrid + gate)</td><td class="n">45</td><td class="n">2,977</td><td class="n">0.94 · 143</td><td>Jev+qwen hybrid adds nothing under the gate</td></tr>
+  <tr><td>Dec 10</td><td>Confirmation, fresh seeds</td><td class="n">90</td><td class="n">3,044</td><td class="n">0.92 · 196</td><td>Gains replicate, but 1 of 4 preregistered criteria pass. Loop stopped at its budget cap</td></tr>
+  <tr><td>Dec 10</td><td>Loop 2 baseline relabel + Jev calibration</td><td class="n">90 (relabeled)</td><td class="n">344</td><td class="n">0.956 · 149</td><td>Calibrated Jev 78.6% vs qwen 80.2% on the same 1,497 rows</td></tr>
+  <tr><td>Dec 10</td><td>Loop 2 round 1</td><td class="n">90</td><td class="n">3,320</td><td class="n">0.91 · 326</td><td>Lenient classifier doubles false credit; retry + fallback cut errors 11% → 1%</td></tr>
+  <tr><td>Dec 10</td><td>Loop 2 round 2 (unanimous gate)</td><td class="n">45</td><td class="n">3,195</td><td class="n">0.96 · 89</td><td>Longer gated sessions accumulate false credit. Stop rule fired</td></tr>
+  <tr><td>Dec 11</td><td>Final: generous vs strict</td><td class="n">90</td><td class="n">~3,300</td><td class="n">0.948 · 187</td><td>Strict 84.4% vs generous 80.0%; generous lost all 3 expectations</td></tr>
+  <tr><td>Dec 12</td><td>Account Security task cleanup</td><td class="n">20</td><td class="n">≥812</td><td class="n">1 blind labeler</td><td>13 → 8 tasks: +13.7 pts with prompts unchanged</td></tr>
+  <tr><td>Dec 12</td><td>Within-KP hierarchy v3.4.2</td><td class="n">120 + 26 cases + 2 room replays</td><td class="n">≥4,735</td><td class="n">1 blind labeler</td><td class="ship">78.6% → 91.9%; released to production</td></tr>
+  </tbody>
+</table></div><figcaption>Dec 10–11 figures come from the kp-v3-2x2 experiment log and the Jev README. The Dec 12 runs did not log a call counter, so their counts are derived from the saved session traces: per learner turn, 1 simulator + 3 classifier votes + 1 tutor call, plus one call per gate regeneration, per blind label and per targeted or replayed classifier vote. v3.4.2: 841 learner turns, 113 gate regenerations, 117 labeled sessions, 52 targeted and 48 replay classifications. Transport retries are not in the traces, so the true count is higher. The Jev test reused the panel's existing reference labels.</figcaption></figure></section>
+
+<article class="col">
+<h3>Most of our hypotheses died</h3>
+<p>Every round started from hypotheses registered before the run, each with a predicted effect. Most were wrong, and the wrong ones taught us more than the confirmations did.</p>
+</article>
+
+<section class="wide"><figure><div class="chips">
+  <div class="chip dead"><span class="v">Falsified</span>The gate works no matter how accurate the classifier is. In fact unsupported KPs scale at about 10× the false-covered rate.</div>
+  <div class="chip dead"><span class="v">Falsified</span>The classifier engine doesn't matter. The Jev hybrid cut false credit to 5%, but it stalled wrap-ups.</div>
+  <div class="chip dead"><span class="v">Falsified</span>A calibrated Jev beats qwen once tuned. 78.6% vs 80.2% on identical rows.</div>
+  <div class="chip dead"><span class="v">Falsified</span>A more lenient classifier helps the gate. It doubled false credit and made wrap-ups worse.</div>
+  <div class="chip dead"><span class="v">Falsified</span>Our gold labels set too low a ceiling. Each labeler matched adjudicated gold on 93–99% of KP states.</div>
+  <div class="chip dead"><span class="v">Falsified</span>A unanimous gate prevents premature wrap-ups. 11 of 15 wrap-ups were still premature and 29 sessions hit the turn cap.</div>
+  <div class="chip live"><span class="v">Supported</span>Generic slogans cause over-credit. It predicted the direction of both false credit and premature wrap-ups.</div>
+  <div class="chip live"><span class="v">Supported</span>Retrying only the failed vote, plus a tutor fallback, removes most errors. 11% → 1%.</div>
+</div><figcaption>Hypothesis outcomes as recorded in the AutoSciLab ledgers of loops 1 and 2.</figcaption></figure></section>
+
+<article class="col">
+<h3>Does it hold on seeds nobody tuned against?</h3>
+<p>Before trusting the gate we reran it against the old pipeline on fresh random seeds that no earlier round had touched. The effects held, with intervals clear of zero, even though the run failed the stricter preregistered bar.</p>
+</article>
+
+<section class="wide"><figure><div class="fig"><svg id="forest" viewBox="0 0 900 250" width="100%" role="img" aria-label="Confirmation effects with 95% intervals"></svg></div>
+<figcaption>Aligned + gate minus v2-current, 45 sessions each, 10,000 paired bootstrap resamples. All four intervals exclude zero. Accuracy reached 74%, short of the 90% bar.</figcaption></figure></section>
+
+<section class="wide"><figure><div class="tiles">
+  <div><b>26/26</b><span>targeted boundary cases, 3-vote Edge handler</span></div>
+  <div><b>120/120</b><span>Edge Function Deno tests</span></div>
+  <div><b>110</b><span>Jest tests passed across 10 focused suites, including SHA-256 prompt parity</span></div>
+  <div><b>v31 → v32</b><span>production Edge deploy after staging v93 → v94, with byte-for-byte source parity</span></div>
+</div><figcaption>v3.4.2 release evidence: staging, then merge into no_sign_up, then production. Live browser journeys passed and fixtures were cleaned up in both environments.</figcaption></figure></section>
+
+<article class="col">
+<h2>What we'd tell anyone building a two-model tutor</h2>
+<ol class="lessons">
+  <li><strong>Read the gap, not the score.</strong> When a stable evaluator strongly disagrees with your gold labels, the disagreement points at an undecided rule in your curriculum or rubric.</li>
+  <li><strong>Audit the rubric before the model.</strong> Cutting 13 tangled tasks to 8 bought 13.7 points with zero prompt changes.</li>
+  <li><strong>Don't prompt your way out of a contract gap.</strong> Until a deterministic gate stood between the classifier and the tutor, they were effectively having two separate conversations.</li>
+  <li><strong>Model depth, not a flat checklist.</strong> A learner who shows the deeper skill has shown the shallow one. Asking them to recite it anyway makes the tutor feel robotic and the tracker look broken.</li>
+</ol>
+
+<div class="next">
+  <div class="kicker">Part 2</div>
+  <a id="next-link" href="part2-attention-belongs-upstream.html">Attention Belongs Upstream →</a>
+  <p style="margin:0.4rem 0 0;font-size:1rem">Why renaming two prompt labels made the tutor worse, why automated prompt refinement keeps piling on rules, and how a hierarchy of instructions keeps humans in charge of what matters.</p>
+</div>
+
+<hr class="sec">
+<h3>Sources</h3>
+<p class="src">Production audit: <code>tutor-system/docs/doc_update_record/documentation_update_record_v2026_12_07_consolidation_auto_cover.md</code> · Jev threshold: <code>evals/promptfoo/tutor-classifier-agreement/2026-12-10-jev-coverage-threshold/README.md</code> · 2×2, audit, gate, retries, generous vs strict: <code>…/2026-12-10-kp-v3-2x2/experiment_log.md</code> · Task cleanup: <code>…/2026-12-12-account-security-task-clean/results.json</code> · v3.4.2 release: <code>tutor-system/docs/doc_update_record/documentation_update_record_v2026_12_12_within_kp_hierarchy_release.md</code></p>
+</article>
+
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+const V=n=>`var(--${n})`;
+
+/* ---------- grader widget ---------- */
+const st={r:"beh",m:"flat"};
+const said={vague:[],obs:["obs"],und:["und"],beh:["beh"]};
+const notes={
+ flat:{vague:"Nothing demonstrated. The tutor should ask what looks off.",obs:"One of three tasks done. Moving on to the risk is fair.",und:"The learner explained the risk but never named the sign, so a flat checklist sends the tutor back to ask what they see.",beh:"The learner gave the safe action. A flat checklist still wants the sign and the risk restated, so the tutor asks two questions the learner has effectively answered."},
+ hier:{vague:"Still nothing. A vague verdict never counts as understanding; the tutor probes for the concrete cue.",obs:"Observation only. Nothing flows upward, so the risk and the action stay open.",und:"Understanding implies the learner saw the cue, so observation closes too. Only the action remains.",beh:"The specific safe action implies the shallower tasks in this KP. Covered, unless the learner contradicts one of them."}
+};
+const order=["obs","und","beh"];
+function render(){
+  document.querySelectorAll(".reply").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===st.r));
+  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.m));
+  const direct=said[st.r];const deepest=direct.length?order.indexOf(direct[0]):-1;
+  let done=0;
+  order.forEach((t,i)=>{const r=document.getElementById("t-"+t);r.classList.remove("on","inferred");const tag=r.querySelector(".tag");tag.textContent="open";
+    if(direct.includes(t)){r.classList.add("on");tag.textContent="shown";done++}
+    else if(st.m==="hier"&&i<deepest){r.classList.add("inferred");tag.textContent="implied";done++}});
+  const s=document.getElementById("stamp");
+  if(done===3){s.className="stamp covered";s.textContent="COVERED"}
+  else if(done===0){s.className="stamp none";s.textContent="PENDING"}
+  else{s.className="stamp partial";s.textContent="PARTIAL · "+done+"/3"}
+  document.getElementById("gnote").textContent=notes[st.m][st.r];
+}
+document.querySelectorAll(".reply").forEach(b=>b.addEventListener("click",()=>{st.r=b.dataset.r;render()}));
+document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{st.m=b.dataset.m;render()}));
+render();
+
+/* ---------- Jev gap dot plot ---------- */
+(function(){
+ const s=document.getElementById("jev");const L=330,R=860,x=v=>L+(R-L)*v;
+ [0,0.25,0.5,0.75,1].forEach(v=>{el("line",{x1:x(v),x2:x(v),y1:30,y2:262,stroke:V("rule"),"stroke-width":1},s);el("text",{x:x(v),y:284,"text-anchor":"middle","font-size":12,class:"m"},s,v.toFixed(2))});
+ el("text",{x:L,y:18,"font-size":12,class:"m"},s,"p(covered) from the calibrated judge →");
+ const rows=[
+  {k:"Cyberbullying KP5",q:"\"report it\"",p:0.02,g:1,gl:"Covered"},
+  {k:"Nintendo Switch KP5",q:"\"go to nintendos actual site\"",p:0.20,g:1,gl:"Covered"},
+  {k:"Location photo KP2",q:"\"any defining charecteristics\"",p:0.24,g:1,gl:"Covered"},
+  {k:"Movie Meetup KP2",q:"\"afterwards\"",p:0.77,g:0.5,gl:"Partial"}];
+ rows.forEach((r,i)=>{const y=58+i*58;const hl=(i===1||i===3);
+  el("text",{x:0,y:y-4,"font-size":13,"font-weight":600},s,r.k);
+  el("text",{x:0,y:y+14,"font-size":12,class:"m"},s,r.q);
+  el("line",{x1:x(Math.min(r.p,r.g)),x2:x(Math.max(r.p,r.g)),y1:y,y2:y,stroke:V("pen"),"stroke-width":hl?4:2.5,"stroke-linecap":"round",opacity:hl?1:0.7},s);
+  el("circle",{cx:x(r.g),cy:y,r:9,fill:V("card"),stroke:V("ink"),"stroke-width":2},s);
+  el("circle",{cx:x(r.p),cy:y,r:7,fill:V("cls")},s);
+  el("text",{x:x(r.p)+(r.p>r.g?12:-12),y:y-12,"font-size":12,"text-anchor":r.p>r.g?"start":"middle"},s,"p="+r.p.toFixed(2));
+  el("text",{x:x(r.g)+(r.g===1?-14:0),y:y+24,"font-size":11,class:"m","text-anchor":r.g===1?"end":"middle"},s,"gold: "+r.gl);
+ });
+ el("text",{x:R,y:262,"font-size":11,"text-anchor":"end",fill:V("pen")},s,"same omission, opposite order ↑");
+})();
+
+/* ---------- orchestration failure ---------- */
+(function(){
+ const s=document.getElementById("split");
+ const defs=el("defs",{},s);const mk=el("marker",{id:"ar4",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},defs);el("path",{d:"M0,0 L10,5 L0,10 z",fill:V("muted")},mk);
+ function box(x,y,w,h,c,t1,t2){el("rect",{x,y,width:w,height:h,rx:10,fill:V("card"),stroke:V(c),"stroke-width":2.5},s);el("text",{x:x+w/2,y:y+h/2-4,"text-anchor":"middle","font-size":15,"font-weight":600,fill:V(c)},s,t1);el("text",{x:x+w/2,y:y+h/2+16,"text-anchor":"middle","font-size":11,class:"m"},s,t2)}
+ function arrow(d){el("path",{d,fill:"none",stroke:V("muted"),"stroke-width":1.8,"marker-end":"url(#ar4)"},s)}
+ box(20,95,150,70,"ink","Learner message","sent in the room");
+ box(250,20,250,70,"cls","Classifier","3 votes, keep events ≥2 agree");
+ box(250,170,250,70,"tutor","Tutor","judges completion from dialogue");
+ box(600,20,280,70,"cls","Progress checklist","what the learner sees · KPs open");
+ box(600,170,280,70,"pen","Wrap-up sent","consolidation turn");
+ arrow("M170,115 C210,90 215,60 248,55");
+ arrow("M170,145 C210,170 215,200 248,205");
+ arrow("M500,55 L598,55");arrow("M500,205 L598,205");
+ el("path",{d:"M640,92 C620,140 540,150 470,168",fill:"none",stroke:V("muted"),"stroke-width":1.5,"stroke-dasharray":"4 4","marker-end":"url(#ar4)"},s);
+ el("text",{x:520,y:124,"text-anchor":"end","font-size":11,class:"m"},s,"progress labels,");
+ el("text",{x:520,y:140,"text-anchor":"end","font-size":11,class:"m"},s,"advisory only");
+ el("line",{x1:860,x2:860,y1:92,y2:168,stroke:V("pen"),"stroke-width":2,"stroke-dasharray":"5 4"},s);
+ el("text",{x:850,y:126,"text-anchor":"end","font-size":12,"font-weight":600,fill:V("pen")},s,"✕ never compared");
+ el("text",{x:850,y:144,"text-anchor":"end","font-size":11,class:"m"},s,"before sending");
+})();
+
+/* ---------- audit waffle + rescoring ---------- */
+(function(){
+ const w=document.getElementById("waffle");
+ [["c",29],["g",27],["a",1],["s",3]].forEach(([c,n])=>{for(let i=0;i<n;i++){const sp=document.createElement("span");sp.className=c;w.appendChild(sp)}});
+ const s=document.getElementById("rekey");
+ const arms=[{k:"v2-current",d:"old KPs, old prompts",a:[51.9,61.1],f:[32.5,23.6]},{k:"v3-current",d:"clean KPs",a:[56.0,69.5],f:[31.9,19.8]},{k:"v2-aligned",d:"aligned prompts",a:[57.7,63.3],f:[24.8,18.7]},{k:"v3-aligned",d:"clean KPs + aligned",a:[67.3,74.9],f:[19.8,10.6]}];
+ const pa={L:200,R:520,lo:40,hi:80},pb={L:570,R:880,lo:0,hi:40};
+ const X=(p,v)=>p.L+(p.R-p.L)*(v-p.lo)/(p.hi-p.lo);
+ [[pa,"classifier accuracy →",[40,50,60,70,80]],[pb,"← false-covered rate",[0,10,20,30,40]]].forEach(([p,t,ticks])=>{
+  el("text",{x:p.L,y:14,"font-size":12,"font-weight":600},s,t);
+  ticks.forEach(v=>{el("line",{x1:X(p,v),x2:X(p,v),y1:26,y2:208,stroke:V("rule")},s);el("text",{x:X(p,v),y:226,"text-anchor":"middle","font-size":11,class:"m"},s,v+"%")});});
+ const defs=el("defs",{},s);const mk=el("marker",{id:"ar5",viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0,0 L10,5 L0,10 z",fill:V("tutor")},mk);
+ arms.forEach((r,i)=>{const y=50+i*44;
+  el("text",{x:0,y:y,"font-size":13,"font-weight":600},s,r.k);el("text",{x:0,y:y+15,"font-size":11,class:"m"},s,r.d);
+  [[pa,r.a],[pb,r.f]].forEach(([p,v])=>{const x0=X(p,v[0]),x1=X(p,v[1]);
+   el("line",{x1:x0,x2:x1+(x1>x0?-6:6),y1:y,y2:y,stroke:V("tutor"),"stroke-width":2.5,"marker-end":"url(#ar5)"},s);
+   el("circle",{cx:x0,cy:y,r:6,fill:V("ghost")},s);el("circle",{cx:x1,cy:y,r:6,fill:V("tutor")},s);
+   el("text",{x:x0+(x1>x0?-10:10),y:y+4,"font-size":11,"text-anchor":x1>x0?"end":"start",class:"m"},s,v[0].toFixed(1));
+   el("text",{x:x1+(x1>x0?10:-10),y:y+4,"font-size":11,"font-weight":600,"text-anchor":x1>x0?"start":"end"},s,v[1].toFixed(1));});
+ });
+ el("circle",{cx:200,cy:244,r:5,fill:V("ghost")},s);el("text",{x:210,y:248,"font-size":11,class:"m"},s,"first answer key");
+ el("circle",{cx:360,cy:244,r:5,fill:V("tutor")},s);el("text",{x:370,y:248,"font-size":11,class:"m"},s,"revised key after the audit");
+})();
+
+/* ---------- Jev threshold explorer ---------- */
+(function(){
+ const JEV={"covered":[0.02,0.203,0.24,0.36,0.69,0.723,0.79,0.813],"partial":[0.027,0.037,0.087,0.133,0.15,0.343,0.503,0.593,0.773],"none":[0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.017,0.017,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.027,0.027,0.03,0.03,0.03,0.03,0.03,0.043,0.047,0.047,0.053,0.053,0.057,0.057,0.06,0.06,0.067,0.067,0.083,0.083,0.09,0.093,0.12,0.123,0.13,0.137,0.15,0.153,0.167,0.17,0.18,0.18,0.19,0.2,0.217,0.22,0.243,0.25,0.26,0.273,0.277,0.31,0.32,0.343,0.363,0.37,0.4,0.403,0.423,0.503,0.533,0.543,0.563,0.587,0.59,0.613,0.62,0.627,0.683,0.687,0.697,0.7,0.803]};
+ const CURVE=[[0.01,8,90,0],[0.02,19,79,0],[0.03,28,69,1],[0.04,34,63,1],[0.05,37,60,1],[0.06,41,56,1],[0.07,45,52,1],[0.08,45,52,1],[0.09,48,49,1],[0.1,50,47,1],[0.11,50,47,1],[0.12,50,47,1],[0.13,52,45,1],[0.14,55,42,1],[0.15,55,42,1],[0.16,58,39,1],[0.17,59,38,1],[0.18,60,37,1],[0.19,62,35,1],[0.2,63,34,1],[0.21,63,33,2],[0.22,64,32,2],[0.23,65,31,2],[0.24,65,31,2],[0.25,65,30,3],[0.26,66,29,3],[0.27,67,28,3],[0.28,69,26,3],[0.29,69,26,3],[0.3,69,26,3],[0.31,69,26,3],[0.32,70,25,3],[0.33,71,24,3],[0.34,71,24,3],[0.35,73,22,3],[0.36,73,22,3],[0.37,73,21,4],[0.38,74,20,4],[0.39,74,20,4],[0.4,75,19,4],[0.41,76,18,4],[0.42,76,18,4],[0.43,77,17,4],[0.44,77,17,4],[0.45,77,17,4],[0.46,77,17,4],[0.47,77,17,4],[0.48,77,17,4],[0.49,77,17,4],[0.5,77,17,4],[0.51,79,15,4],[0.52,79,15,4],[0.53,79,15,4],[0.54,80,14,4],[0.55,81,13,4],[0.56,81,13,4],[0.57,82,12,4],[0.58,82,12,4],[0.59,83,11,4],[0.6,85,9,4],[0.61,85,9,4],[0.62,86,8,4],[0.63,88,6,4],[0.64,88,6,4],[0.65,88,6,4],[0.66,88,6,4],[0.67,88,6,4],[0.68,88,6,4],[0.69,90,4,4],[0.7,91,2,5],[0.71,91,2,5],[0.72,91,2,5],[0.73,90,2,6],[0.74,90,2,6],[0.75,90,2,6],[0.76,90,2,6],[0.77,90,2,6],[0.78,91,1,6],[0.79,91,1,6],[0.8,90,1,7],[0.81,91,0,7],[0.82,90,0,8],[0.83,90,0,8],[0.84,90,0,8],[0.85,90,0,8],[0.86,90,0,8],[0.87,90,0,8],[0.88,90,0,8],[0.89,90,0,8],[0.9,90,0,8],[0.91,90,0,8],[0.92,90,0,8],[0.93,90,0,8],[0.94,90,0,8],[0.95,90,0,8],[0.96,90,0,8],[0.97,90,0,8],[0.98,90,0,8],[0.99,90,0,8]];
+ const L=210,R=870,x=v=>L+(R-L)*v;
+ const s=document.getElementById("jdist");
+ [0,0.2,0.4,0.6,0.8,1].forEach(v=>{el("line",{x1:x(v),x2:x(v),y1:16,y2:322,stroke:V("rule")},s);el("text",{x:x(v),y:342,"text-anchor":"middle","font-size":11,class:"m"},s,v.toFixed(1))});
+ el("text",{x:R,y:358,"text-anchor":"end","font-size":11,class:"m"},s,"Jev mean p(covered) →");
+ const rows=[{k:"covered",t:"Gold: Covered",n:8,base:78,c:"tutor"},{k:"partial",t:"Gold: Partial",n:9,base:162,c:"cls"},{k:"none",t:"Gold: no event",n:81,base:246,c:"ghost"}];
+ const dots=[];
+ rows.forEach(r=>{const vals=JEV[r.k];
+  // gaussian KDE, bandwidth 0.05, area scaled to the row's peak
+  const pts=[];let mx=0;for(let g=0;g<=100;g++){const t=g/100;let d=0;vals.forEach(v=>{const z=(t-v)/0.05;d+=Math.exp(-0.5*z*z)});pts.push([t,d]);mx=Math.max(mx,d)}
+  const H=48;let dpath=`M${x(0)},${r.base}`;pts.forEach(([t,d])=>{dpath+=` L${x(t).toFixed(1)},${(r.base-H*d/mx).toFixed(1)}`});dpath+=` L${x(1)},${r.base} Z`;
+  el("path",{d:dpath,fill:V(r.c),opacity:0.18,stroke:V(r.c),"stroke-width":1.2},s);
+  el("line",{x1:x(0),x2:x(1),y1:r.base,y2:r.base,stroke:V("rule"),"stroke-width":1},s);
+  el("text",{x:0,y:r.base-14,"font-size":13,"font-weight":600},s,r.t);
+  el("text",{x:0,y:r.base+2,"font-size":11,class:"m"},s,r.n+" decisions");
+  const bins={};vals.forEach(v=>{const b=Math.round(v/0.02);const k=bins[b]=(bins[b]||0)+1;
+   const c=el("circle",{cx:x(v),cy:r.base+4+k*7,r:3.4},s);dots.push({c,v,k:r.k});});
+ });
+ const tl=el("line",{y1:10,y2:326,stroke:V("ink"),"stroke-width":2},s);
+ const tt=el("text",{y:24,"font-size":12,"font-weight":600},s,"");
+ // error curve
+ const c=document.getElementById("jcurve");const T=14,B=176,ymax=30,yv=v=>B-(B-T)*Math.min(v,ymax)/ymax;
+ [0,10,20,30].forEach(v=>{el("line",{x1:L,x2:R,y1:yv(v),y2:yv(v),stroke:V("rule")},c);el("text",{x:L-8,y:yv(v)+4,"text-anchor":"end","font-size":11,class:"m"},c,String(v))});
+ [0,0.2,0.4,0.6,0.8,1].forEach(v=>el("text",{x:x(v),y:B+18,"text-anchor":"middle","font-size":11,class:"m"},c,v.toFixed(1)));
+ el("text",{x:0,y:T+4,"font-size":13,"font-weight":600},c,"Errors by threshold");
+ el("text",{x:0,y:T+20,"font-size":11,class:"m"},c,"of 98 decisions; axis capped at 30");
+ el("line",{x1:L,x2:R,y1:yv(8),y2:yv(8),stroke:V("muted"),"stroke-dasharray":"4 4"},c);
+ el("text",{x:L+4,y:yv(8)-5,"font-size":11,class:"m"},c,"8 = call nothing covered");
+ const line=(idx,col,w)=>{let d="";CURVE.forEach((p,i)=>{const val=idx===0?(p[2]+p[3]):p[idx];d+=(i?" L":"M")+x(p[0]).toFixed(1)+","+yv(val).toFixed(1)});el("path",{d,fill:"none",stroke:V(col),"stroke-width":w},c)};
+ line(2,"cls",2);line(3,"pen",2);line(0,"ink",2.8);
+ [["ink","total errors",2.8],["cls","false covered",2],["pen","missed covered",2]].forEach(([col,t,w],i)=>{const lx=R-330+i*115;
+  el("line",{x1:lx,x2:lx+22,y1:T,y2:T,stroke:V(col),"stroke-width":w},c);el("text",{x:lx+28,y:T+4,"font-size":11},c,t)});
+ const cl=el("line",{y1:T,y2:B,stroke:V("ink"),"stroke-width":1.5,"stroke-dasharray":"3 3"},c);
+ const cd=el("circle",{r:5,fill:V("ink")},c);
+ function set(t){t=Math.round(t*100)/100;const p=CURVE.find(q=>Math.abs(q[0]-t)<1e-9)||CURVE[80];
+  document.getElementById("jt").value=t;document.getElementById("jtv").textContent=t.toFixed(2);
+  document.getElementById("jc").textContent=p[1];document.getElementById("jfc").textContent=p[2];document.getElementById("jmc").textContent=p[3];
+  tl.setAttribute("x1",x(t));tl.setAttribute("x2",x(t));tt.setAttribute("x",x(t)+6);tt.setAttribute("text-anchor",t>0.85?"end":"start");if(t>0.85)tt.setAttribute("x",x(t)-6);tt.textContent="t = "+t.toFixed(2);
+  cl.setAttribute("x1",x(t));cl.setAttribute("x2",x(t));cd.setAttribute("cx",x(t));cd.setAttribute("cy",yv(p[2]+p[3]));
+  dots.forEach(d=>{const yes=d.v>=t-1e-9;
+   if(d.k==="covered"){d.c.setAttribute("fill",yes?V("tutor"):V("card"));d.c.setAttribute("stroke",V(yes?"tutor":"pen"));d.c.setAttribute("stroke-width",yes?0:1.8)}
+   else{d.c.setAttribute("fill",yes?V("pen"):V("ghost"));d.c.setAttribute("stroke","none");d.c.setAttribute("opacity",yes?1:0.75)}});
+ }
+ document.getElementById("jt").addEventListener("input",e=>set(+e.target.value));
+ document.querySelectorAll(".presets button").forEach(b=>b.addEventListener("click",()=>set(+b.dataset.t)));
+ set(0.81);
+})();
+
+/* ---------- paired bars helper ---------- */
+function paired(svgId,rows,labA,labB,cA,cB){
+ const s=document.getElementById(svgId);const L=300,R=840;
+ el("rect",{x:L,y:4,width:12,height:12,rx:2,fill:V(cA)},s);el("text",{x:L+18,y:15,"font-size":12},s,labA);
+ el("rect",{x:L+220,y:4,width:12,height:12,rx:2,fill:V(cB)},s);el("text",{x:L+238,y:15,"font-size":12},s,labB);
+ rows.forEach((r,i)=>{const y=44+i*(rows.rowH||52);const x=v=>L+(R-L)*v/r.max;
+  el("text",{x:0,y:y+14,"font-size":13,"font-weight":600},s,r.k);
+  if(r.sub)el("text",{x:0,y:y+30,"font-size":11,class:"m"},s,r.sub);
+  el("rect",{x:L,y:y,width:R-L,height:30,rx:3,fill:V("soft")},s);
+  el("rect",{x:L,y:y,width:Math.max(x(r.a)-L,2),height:14,rx:2,fill:V(cA)},s);
+  el("rect",{x:L,y:y+16,width:Math.max(x(r.b)-L,2),height:14,rx:2,fill:V(cB)},s);
+  el("text",{x:x(r.a)+6,y:y+12,"font-size":12},s,r.fa);
+  el("text",{x:x(r.b)+6,y:y+28,"font-size":12,"font-weight":600},s,r.fb);
+ });
+}
+paired("clean",[
+ {k:"Classifier accuracy",sub:"higher is better",a:67.1,b:80.8,max:100,fa:"67.1%",fb:"80.8%"},
+ {k:"False-covered rate",sub:"lower is better",a:27.1,b:8.1,max:100,fa:"27.1%",fb:"8.1%"},
+ {k:"Gold-complete wrap-ups",sub:"of 10 sessions",a:0,b:4,max:10,fa:"0 / 10",fb:"4 / 10"},
+ {k:"Gold-covered KPs at wrap-up",sub:"of 5 KPs",a:1.9,b:4.3,max:5,fa:"1.9",fb:"4.3"}],
+ "13 entangled tasks","8 cleaned tasks","ghost","tutor");
+
+paired("v34",[
+ {k:"Classifier accuracy",sub:"blind gold",a:78.6,b:91.9,max:100,fa:"78.6%",fb:"91.9%"},
+ {k:"Missed-covered rate",sub:"lower is better",a:11.51,b:1.81,max:15,fa:"11.51%",fb:"1.81%"},
+ {k:"False-covered rate",sub:"lower is better",a:4.50,b:3.12,max:15,fa:"4.50%",fb:"3.12%"},
+ {k:"Gate blocks",sub:"tutor–classifier friction",a:86,b:27,max:100,fa:"86",fb:"27"},
+ {k:"Gold-complete wrap-ups",sub:"of 60 sessions",a:39,b:47,max:60,fa:"39 / 60",fb:"47 / 60"}],
+ "baseline v3.3","within-KP hierarchy v3.4.2","ghost","tutor");
+
+/* ---------- gate diagram ---------- */
+(function(){
+ const s=document.getElementById("gate");
+ const defs=el("defs",{},s);const mk=el("marker",{id:"ar",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"},defs);el("path",{d:"M0,0 L10,5 L0,10 z",fill:V("muted")},mk);
+ function box(x,y,w,h,c,t1,t2){el("rect",{x,y,width:w,height:h,rx:10,fill:V("card"),stroke:V(c),"stroke-width":2.5},s);el("text",{x:x+w/2,y:y+h/2-4,"text-anchor":"middle","font-size":15,"font-weight":600,fill:V(c)},s,t1);el("text",{x:x+w/2,y:y+h/2+16,"text-anchor":"middle","font-size":11,class:"m"},s,t2)}
+ function arrow(d,dash){el("path",{d,fill:"none",stroke:V("muted"),"stroke-width":1.8,"marker-end":"url(#ar)","stroke-dasharray":dash||""},s)}
+ box(20,90,170,70,"ink","Learner turn","message arrives");
+ box(270,20,200,70,"cls","Classifier ×3 votes","owns closing a KP");
+ box(270,160,200,70,"tutor","Tutor draft","sees per-KP state");
+ box(560,90,150,70,"pen","Gate","any KP open?");
+ box(770,90,110,70,"ink","Send","to learner");
+ arrow("M190,115 C230,90 240,60 268,55");
+ arrow("M370,90 L370,158");
+ el("text",{x:378,y:130,"font-size":11,class:"m"},s,"authoritative state");
+ arrow("M470,195 C520,195 530,140 558,128");
+ arrow("M710,125 L768,125");el("text",{x:739,y:116,"text-anchor":"middle","font-size":11,class:"m"},s,"closed");
+ arrow("M635,160 C635,240 470,245 470,218","5 4");
+ el("text",{x:560,y:240,"font-size":11,fill:V("pen")},s,"open → reject draft, name KPs, regenerate (≤2)");
+})();
+
+/* ---------- staircase ---------- */
+(function(){
+ const s=document.getElementById("stairs");
+ const steps=[{t:"Observation",d:"names the visible cue",x:40,y:190},{t:"Understanding",d:"explains the risk or mechanism",x:320,y:120},{t:"Behavior",d:"states the specific safe action",x:600,y:50}];
+ steps.forEach((st,i)=>{el("rect",{x:st.x,y:st.y,width:260,height:250-st.y,rx:6,fill:V("soft"),stroke:V("rule")},s);
+  el("text",{x:st.x+16,y:st.y+28,"font-size":17,"font-weight":600},s,st.t);el("text",{x:st.x+16,y:st.y+48,"font-size":12,class:"m"},s,st.d);});
+ const defs=el("defs",{},s);const mk=el("marker",{id:"ar2",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},defs);el("path",{d:"M0,0 L10,5 L0,10 z",fill:V("tutor")},mk);
+ const mk2=el("marker",{id:"ar3",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},defs);el("path",{d:"M0,0 L10,5 L0,10 z",fill:V("pen")},mk2);
+ el("path",{d:"M700,110 C640,150 520,140 470,178",fill:"none",stroke:V("tutor"),"stroke-width":2.5,"marker-end":"url(#ar2)"},s);
+ el("path",{d:"M420,180 C360,215 260,210 190,238",fill:"none",stroke:V("tutor"),"stroke-width":2.5,"marker-end":"url(#ar2)"},s);
+ el("text",{x:520,y:128,"font-size":12,fill:V("tutor")},s,"implies");
+ el("text",{x:250,y:200,"font-size":12,fill:V("tutor")},s,"implies");
+ el("path",{d:"M150,186 C200,120 260,96 312,98",fill:"none",stroke:V("pen"),"stroke-width":2,"stroke-dasharray":"5 4","marker-end":"url(#ar3)"},s);
+ el("text",{x:150,y:116,"font-size":12,fill:V("pen")},s,"✕ never upward");
+})();
+
+/* ---------- confirmation forest plot ---------- */
+(function(){
+ const s=document.getElementById("forest");const L=330,R=870;
+ const rows=[
+  {k:"Classifier accuracy",u:"pts",e:9.2,lo:4.0,hi:14.5,good:1},
+  {k:"False-covered rate",u:"pts",e:-8.4,lo:-12.7,hi:-4.2,good:-1},
+  {k:"Learned-KP fraction",u:"pts",e:23,lo:15,hi:31,good:1},
+  {k:"Open KPs at wrap-up ×10",u:"",e:-9.0,lo:-12.8,hi:-5.4,good:-1,lab:"−0.90 [−1.28, −0.54]"}];
+ const x=v=>L+(R-L)*(v+15)/50;
+ [-15,-5,0,5,15,25,35].forEach(v=>{el("line",{x1:x(v),x2:x(v),y1:20,y2:200,stroke:v===0?V("ink"):V("rule"),"stroke-width":v===0?1.5:1},s);el("text",{x:x(v),y:222,"text-anchor":"middle","font-size":11,class:"m"},s,(v>0?"+":"")+v)});
+ el("text",{x:x(-15),y:244,"font-size":11,class:"m"},s,"← lower");el("text",{x:R,y:244,"font-size":11,"text-anchor":"end",class:"m"},s,"higher →");
+ rows.forEach((r,i)=>{const y=44+i*44;
+  el("text",{x:0,y:y+4,"font-size":13,"font-weight":600},s,r.k);
+  el("text",{x:0,y:y+20,"font-size":11,class:"m"},s,r.lab||((r.e>0?"+":"")+r.e+" "+r.u+" ["+r.lo+", "+r.hi+"]"));
+  el("line",{x1:x(r.lo),x2:x(r.hi),y1:y,y2:y,stroke:V("tutor"),"stroke-width":3,"stroke-linecap":"round"},s);
+  el("rect",{x:x(r.e)-7,y:y-7,width:14,height:14,fill:V("tutor"),transform:`rotate(45 ${x(r.e)} ${y})`},s);
+  el("text",{x:x(r.hi)+10,y:y+4,"font-size":11,fill:V("tutor")},s,r.good>0?"better ↑":"better ↓");
+ });
+})();
+})();
+</script>
+</body>
+</html>

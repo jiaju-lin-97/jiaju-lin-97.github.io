@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Attention Belongs Upstream</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: same reading column and figure bands as Part 1; human attention = ink-violet, machine iteration = ochre, red pen = regression. */
+:root{
+  --paper:#F3F5F4; --card:#FFFFFF; --ink:#14222A; --muted:#566870; --rule:#D5DDDB;
+  --tutor:#1D6E77; --cls:#A86E12; --pen:#C0352E; --ghost:#9AA9AD; --soft:#E6ECEA; --human:#4B3F8C;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"Newsreader", Georgia, "Times New Roman", serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1619; --card:#152126; --ink:#E4EBE9; --muted:#97A8AC; --rule:#26353A;
+  --tutor:#57B6BF; --cls:#E2A84C; --pen:#F26C62; --ghost:#5F7176; --soft:#1B2A2F; --human:#A99AF0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1619; --card:#152126; --ink:#E4EBE9; --muted:#97A8AC; --rule:#26353A;
+  --tutor:#57B6BF; --cls:#E2A84C; --pen:#F26C62; --ghost:#5F7176; --soft:#1B2A2F; --human:#A99AF0; color-scheme:dark}
+*{box-sizing:border-box}
+img{max-width:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:1.18rem;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.col{max-width:66ch;margin:0 auto}
+.wide{max-width:980px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.08;text-wrap:balance;letter-spacing:-0.01em}
+h1{font-size:clamp(2.4rem,6vw,4.1rem);font-weight:800;margin:0}
+h2{font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;margin:3.4rem 0 0.8rem}
+h3{font-size:1.2rem;font-weight:700;margin:2rem 0 0.4rem}
+p{margin:0 0 1.05rem}
+a{color:var(--tutor)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cls);outline-offset:2px}
+.kicker{font-family:var(--mono);font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
+.dek{font-size:1.35rem;color:var(--muted);margin-top:1rem;max-width:58ch}
+header.hero{padding-block:3.2rem 1.4rem}
+.byline{font-family:var(--mono);font-size:0.8rem;color:var(--muted);margin-top:1.2rem}
+.mono{font-family:var(--mono);font-size:0.86em}
+.num{font-variant-numeric:tabular-nums}
+.pen{color:var(--pen)}
+figure{margin:2rem 0}
+figcaption{font-family:var(--mono);font-size:0.78rem;color:var(--muted);margin-top:0.6rem;line-height:1.5}
+.fig{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:1.2rem;overflow-x:auto}
+svg text{font-family:var(--mono);fill:var(--ink)}
+svg .m{fill:var(--muted)}
+ul,ol{padding-left:1.3rem;margin:0 0 1.1rem} li{margin-bottom:0.45rem}
+hr.sec{border:none;border-top:1px solid var(--rule);margin:3rem 0 0}
+
+/* hero diff */
+.diff{font-family:var(--mono);font-size:clamp(0.85rem,2.2vw,1.05rem);line-height:1.9;border-radius:10px;overflow:hidden;border:1px solid var(--rule);background:var(--card)}
+.diff div{padding:0.15rem 1rem;white-space:pre-wrap}
+.diff .h{color:var(--muted);background:var(--soft)}
+.diff .del{background:color-mix(in srgb,var(--pen) 12%,transparent)}
+.diff .add{background:color-mix(in srgb,var(--tutor) 14%,transparent)}
+.verdict{display:flex;flex-wrap:wrap;gap:1.4rem;margin-top:1rem;font-family:var(--mono)}
+.verdict div{min-width:0}
+.verdict b{display:block;font-family:var(--display);font-size:2rem;line-height:1}
+.verdict span{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em}
+
+/* strata */
+.strata{display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:0.82rem}
+.strata div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem;padding:0.55rem 0.8rem;border-radius:3px}
+.strata div:nth-child(odd){background:color-mix(in srgb,var(--cls) 16%,var(--card))}
+.strata div:nth-child(even){background:color-mix(in srgb,var(--cls) 9%,var(--card))}
+.strata em{font-style:normal;color:var(--muted)}
+@media (max-width:560px){.strata div{grid-template-columns:1fr;gap:0.2rem}}
+
+/* stack */
+.stack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.2rem}
+@media (max-width:760px){.stack{grid-template-columns:1fr}}
+.layers{display:flex;flex-direction:column;gap:0.45rem}
+.layer{font:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:2.2rem 1fr;align-items:center;gap:0.6rem;padding:0.7rem 0.8rem;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.layer[aria-pressed="true"]{border-color:var(--human);box-shadow:inset 4px 0 0 var(--human)}
+.layer .lv{font-family:var(--mono);font-size:0.75rem;color:var(--muted)}
+.layer strong{font-family:var(--display);font-size:1.05rem;display:block}
+.layer small{font-family:var(--mono);font-size:0.72rem;color:var(--muted)}
+.bars{display:flex;gap:4px;margin-top:0.35rem;align-items:center}
+.bars i{display:block;height:6px;border-radius:3px}
+.bars .hb{background:var(--human)} .bars .mb{background:var(--cls)}
+.detail{background:var(--soft);border-radius:10px;padding:1rem 1.1rem;min-height:15rem}
+.detail h4{font-family:var(--display);margin:0 0 0.4rem;font-size:1.2rem}
+.detail .who{font-family:var(--mono);font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em}
+.detail p{font-size:1.02rem}
+.detail .case{border-left:3px solid var(--pen);padding-left:0.8rem;font-size:0.98rem}
+.legend{font-family:var(--mono);font-size:0.75rem;color:var(--muted);display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.8rem}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:0.35rem;vertical-align:-1px}
+
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+@media (max-width:760px){.mini{grid-template-columns:1fr}}
+.mini>div{min-width:0;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:1rem}
+.mini h4{font-family:var(--display);font-size:1.02rem;margin:0 0 0.2rem}
+.mini p{font-size:0.95rem;color:var(--muted);margin:0.6rem 0 0}
+.lessons{counter-reset:l;list-style:none;padding:0}
+.lessons li{counter-increment:l;position:relative;padding-left:2.4rem;margin-bottom:1rem}
+.lessons li::before{content:counter(l);position:absolute;left:0;top:0;font-family:var(--display);font-weight:800;font-size:1.6rem;line-height:1;color:var(--human)}
+.next{margin-top:3rem;padding:1.3rem;border-radius:10px;background:var(--ink);color:var(--paper)}
+.next a{color:var(--paper);font-family:var(--display);font-weight:700;font-size:1.3rem}
+.next .kicker{color:var(--ghost)}
+.src{font-size:0.9rem;color:var(--muted)}
+.src code{font-family:var(--mono);font-size:0.78rem;word-break:break-all}
+.sitenav{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:0.8rem}
+.sitenav a{text-decoration:none;color:var(--muted)}
+.sitenav a:hover{color:var(--tutor);text-decoration:underline}
+.sitenav .navlinks{display:flex;gap:1.1rem;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<nav class="sitenav col" aria-label="Site">
+  <a href="../../index.html">← Jiaju Lin</a>
+  <span class="navlinks"><a href="../../blog.html">Tech Blogs</a><a href="part1-grading-without-an-answer-key.html">← Part 1</a></span>
+</nav>
+
+<header class="hero col">
+  <div class="kicker">Part 2 of 2 · Prompt governance</div>
+  <h1>Attention Belongs Upstream</h1>
+  <p class="dek">Once a prompt carries a dozen interacting rules, hand-tuning its wording stops working. What we did instead, and why we let the prompt keep growing.</p>
+  <div class="byline">Jiaju Lin · Follows <a href="part1-grading-without-an-answer-key.html">Part 1: Grading Without an Answer Key</a></div>
+</header>
+
+<section class="wide"><figure>
+  <div class="diff" aria-label="Prompt diff: two knowledge-point labels renamed">
+    <div class="h">@@ tutor prompt · every knowledge point @@</div>
+    <div class="del">-  What to notice:  the photo shows the cinema sign</div>
+    <div class="add">+  Observation task: the photo shows the cinema sign</div>
+    <div class="del">-  What to do:      post it after you leave</div>
+    <div class="add">+  Behavior task:    post it after you leave</div>
+  </div>
+  <div class="verdict num">
+    <div><b class="pen">−8.3 pts</b><span>progression</span></div>
+    <div><b class="pen">37 → 33</b><span>joint passes / 60</span></div>
+    <div><b class="pen">3/3 → 0/3</b><span>completion-pair check</span></div>
+  </div>
+  <figcaption>The only change in the "Labels" arm. Scored by a thinking judge that passed 32/32 calibration examples, 60 matched responses per arm.</figcaption>
+</figure></section>
+
+<article class="col">
+<h2>The rename that made things worse</h2>
+<p>Every team building with LLMs eventually tries the same fix: the prompt sounds informal, so make the labels crisper. Our tutor prompt described each knowledge point with two plain headings, <span class="mono">What to notice:</span> and <span class="mono">What to do:</span>. To stop the tutor from switching topics too early, I renamed them to <span class="mono">Observation task:</span> and <span class="mono">Behavior task:</span>, the terms our own curriculum documents use. It seemed obviously clearer.</p>
+<p>We tested it in isolation, alongside two follow-up arms that added an explicit sequencing rule and then a cleanup of conflicting rules.</p>
+</article>
+
+<section class="wide"><figure><div class="fig"><svg id="arms" viewBox="0 0 900 300" width="100%" role="img" aria-label="Four prompt arms across three rubric metrics and joint pass"></svg></div>
+<figcaption>2026-11-13 task-label diagnostic, 60 responses per arm. "Joint" = all three rubrics pass on the same response.</figcaption></figure></section>
+
+<article class="col">
+<p>Two things in that table changed how we work.</p>
+<p><strong>Intuition at the wording layer is unreliable.</strong> Renaming two headings to sound more structured cost 8.3 points of progression and four joint passes. My sense of which wording is clearer turned out to have nothing to do with what the model did.</p>
+<p><strong>Fixing one rubric quietly breaks another.</strong> The cleanup arm pushed progression to its best score, and premature disclosure got worse at the same time. Joint success stayed flat at 42/60.</p>
+</article>
+
+<section class="wide"><figure><div class="fig"><svg id="seesaw" viewBox="0 0 900 340" width="100%" role="img" aria-label="Progression versus no-premature-disclosure for four arms"></svg></div>
+<figcaption>Each dot is one prompt arm. Moving right (better progression) cost height (more premature disclosure). Progression-with-disclosure violations rose from 8 to 10 between Sequence and Cleanup.</figcaption></figure></section>
+
+<article class="col">
+<h2>Every surface fix told the same story</h2>
+<p>The label rename was not a one-off. Wherever we tried to fix behaviour below the spec, by swapping the model, tuning wording on a small panel, or loosening a rule by feel, we got a gain on one axis and a loss on another.</p>
+</article>
+
+<section class="wide"><figure><div class="mini">
+  <div><h4>Upgrade the model</h4><svg id="mini1" viewBox="0 0 280 170" width="100%" role="img" aria-label="Model upgrade results"></svg><p>qwen 3.5 → 3.8, same prompt. More correct, fewer failures, and <span class="pen">more false coverage</span>.</p></div>
+  <div><h4>Tune on the dev panel</h4><svg id="mini2" viewBox="0 0 280 170" width="100%" role="img" aria-label="Dev panel versus production panel"></svg><p>An attribution-only prompt aced the 6-case panel twice, then <span class="pen">fell from 92/98 to 82/98</span> on the 21-case production panel.</p></div>
+  <div><h4>Credit generously</h4><svg id="mini3" viewBox="0 0 280 170" width="100%" role="img" aria-label="Generous versus strict classifier"></svg><p>"When unsure, credit" was supposed to cut missed credit and turns. <span class="pen">All three preregistered expectations failed</span> across 90 sessions.</p></div>
+</div><figcaption>None of these changes touched the real cause: rules the spec had not yet decided.</figcaption></figure></section>
+
+<article class="col">
+<h3>Ten candidates on one small panel</h3>
+<p>The dev-panel result was not one unlucky prompt. Over a week we wrote and scored ten classifier prompt variants against the same 6-case, 27-decision panel: bounded evidence repairs, context-first summaries, structured evidence schemas, input labels and contrast examples. Each one fixed the case it targeted and broke another.</p>
+</article>
+
+<section class="wide"><figure><div class="fig"><svg id="cands" viewBox="0 0 900 300" width="100%" role="img" aria-label="Classifier prompt candidates on the 27-decision dev panel"></svg></div>
+<figcaption>Correct final judgments out of 27, from the 2026-12-07 progress-alignment-repair record. The only perfect score (attribution-only, twice) fell from the saved baseline's 92/98 to 82/98 on the wider production panel. A fresh synthetic holdout then tied candidate08 at 27/28.</figcaption></figure></section>
+
+<article class="col">
+<p>The tutor-side wording test was just as heavy. Behind the four-arm table are 267 planned responses (266 saved, 262 valid) and 798 of 801 primary judgment records. We also had to repair the judge itself before trusting it: the first non-thinking judge passed 28 of 32 calibration examples, an evidence-attribution protocol got it to 29, and only a thinking judge passed all 32.</p>
+</article>
+
+<section class="wide"><figure><div class="fig"><svg id="calib" viewBox="0 0 900 130" width="100%" role="img" aria-label="Judge calibration 28, 29, 32 of 32"></svg></div>
+<figcaption>Judge calibration before any scoring. An independent review later found five progression false passes in machine grades, so we report the machine grades and the adjudications separately.</figcaption></figure></section>
+
+<article class="col">
+<p>The generous prompt failed for an instructive reason. "When unsure, credit" let generic privacy slogans such as <em>"keep it private and only tell my real friends"</em> earn credit for a different behavior in an unrelated KP. Loosening one rule silently violated another one three paragraphs away.</p>
+
+<h2>The auto-refinement paradox</h2>
+<p>When hand-tuning fails, the obvious next step is automated prompt refinement: run the eval, collect failures, let an AI propose a patch, rerun, repeat. Run that loop on a real product and you will see the same thing every time. The AI fixes failures by <strong>adding a rule</strong>.</p>
+</article>
+
+<section class="wide"><figure><div class="fig">
+  <div class="kicker" style="margin-bottom:0.7rem">Sediment · classifier rules and the failure each one was laid down for</div>
+  <div class="strata">
+    <div><span>Deeper evidence in a KP implies its shallower tasks</span><em>learner jumped to the action, got re-asked</em></div>
+    <div><span>A vague verdict ("looks fake") is not understanding</span><em>"the link is weird" credited on Account KP4</em></div>
+    <div><span>A generic slogan never closes a different KP</span><em>"keep it private" leaking across privacy KPs</em></div>
+    <div><span>A substituted remedy is a different action</span><em>Location KP1 and KP4</em></div>
+    <div><span>"Check and hide" needs both parts</span><em>compound answer on Location KP2</em></div>
+    <div><span>Not clicking is not the same as staying calm</span><em>Account KP1</em></div>
+    <div><span>An answer to a tutor question that names the detail counts</span><em>gold too strict in the over-credit audit</em></div>
+    <div><span>A performed check counts as "check X"</span><em>gold too strict in the over-credit audit</em></div>
+  </div>
+</div><figcaption>A sample, not the full list. Each classifier and tutor prompt source file is now about 2,650 words.</figcaption></figure></section>
+
+<article class="col">
+<p>This creates a real dilemma, and both sides of it are true.</p>
+<p><strong>Piling on rules looks wrong.</strong> It is over-parameterised. Each rule is fit to a past failure, so the prompt can overfit to its own history, and rules that quietly contradict each other make it brittle.</p>
+<p><strong>Piling on rules is also the best practice we have.</strong> Once there are dozens of rubrics in tension, such as "don't give away the answer" against "don't let the learner stall", or "credit generously within a task" against "never credit a slogan across KPs", explicit enumerated rules are what keeps behaviour stable. The alternative is a human trying to rewrite a 2,600-word prompt cleanly by hand. Nobody holds twelve interacting requirements in working memory. The person doing the rewrite will drop a constraint they solved three weeks ago and not notice.</p>
+<p>So prompt length is not the bottleneck. <strong>Human attention is.</strong> Spent at the bottom of the stack, editing prose, it runs out before it covers the system.</p>
+
+<h2>A hierarchy that decides where people look</h2>
+<p>Our fix was to stop asking humans to govern the prompt directly. The <span class="mono">ai-behavior-design-eval</span> workflow splits instructions into layers. Each layer may only refine the one above it, and human effort is concentrated where one decision steers the most downstream behavior. Pick a layer to see what it holds and what it caught in this project.</p>
+</article>
+
+<section class="wide"><figure><div class="fig">
+  <div class="stack">
+    <div class="layers" role="group" aria-label="Instruction layers">
+      <button class="layer" id="L0" data-l="0" aria-pressed="true"><span class="lv">L0</span><span><strong>Constitution</strong><small>principles, hard limits, priority rules</small><span class="bars"><i class="hb" style="width:70%"></i><i class="mb" style="width:4%"></i></span></span></button>
+      <button class="layer" id="L1" data-l="1" aria-pressed="false"><span class="lv">L1</span><span><strong>Behavior specification</strong><small>numbered, observable requirements</small><span class="bars"><i class="hb" style="width:50%"></i><i class="mb" style="width:18%"></i></span></span></button>
+      <button class="layer" id="L2" data-l="2" aria-pressed="false"><span class="lv">L2</span><span><strong>Frozen evaluation</strong><small>cases, calibrated judges, joint gates</small><span class="bars"><i class="hb" style="width:28%"></i><i class="mb" style="width:44%"></i></span></span></button>
+      <button class="layer" id="L3" data-l="3" aria-pressed="false"><span class="lv">L3</span><span><strong>Prompts &amp; runtime guards</strong><small>compiled, versioned, hash-pinned</small><span class="bars"><i class="hb" style="width:8%"></i><i class="mb" style="width:72%"></i></span></span></button>
+    </div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--human)"></i>human attention</span><span><i style="background:var(--cls)"></i>machine iteration</span><span>bar widths are illustrative, not measured</span></div>
+</div><figcaption>Constitution → specification → frozen evaluation → prompt. Every prompt clause must trace to a spec requirement, and every requirement to a constitutional principle.</figcaption></figure></section>
+
+<article class="col">
+<p>Seen through the layers, a long prompt stops being frightening. It can carry explicit rules and contrast examples for every edge case we have met, as long as three things hold: each clause traces to a spec ID, no clause contradicts the constitution, and the frozen regression and joint-metric gates catch overfitting before anything ships. The machine does the accumulating. Humans decide what is allowed to accumulate.</p>
+
+<h2>The takeaway</h2>
+<p>If your LLM feature still fits in one clean 200-word prompt, keep it that way. None of this is worth building for a single-rubric task.</p>
+<p>Once it works in a subject without an answer key and has competing rubrics:</p>
+<ol class="lessons">
+  <li><strong>Wording tweaks may not work the way a human expects. Test them.</strong> An edit that reads clearer to a person is not necessarily clearer to the model, and human judgment of how a prompt reads does not predict what the model does. Renaming "What to notice" to "Observation task" looked like an obvious clarity win to us and measured as a regression: −8.3 points of progression and 37 → 33 joint passes. Judge every edit by a frozen eval, never by how it reads.</li>
+  <li><strong>Read evaluator–label disagreement as a spec bug.</strong> When a stable judge fights your gold labels, an upstream rule is undecided (Part 1).</li>
+  <li><strong>Let prompts grow and move people upstream.</strong> Accept explicit, accumulated rules at the bottom, and spend human judgment on the constitution, the trade-offs in the spec and the frozen eval.</li>
+</ol>
+
+<div class="next">
+  <div class="kicker">Back to Part 1</div>
+  <a href="part1-grading-without-an-answer-key.html">Grading Without an Answer Key ←</a>
+  <p style="margin:0.4rem 0 0;font-size:1rem">The domain problem: tracking learning when knowledge points overlap, the Jev confidence gap, the consolidation gate and within-KP entailment.</p>
+</div>
+
+<hr class="sec">
+<h3>Sources</h3>
+<p class="src">Label rename and trade-off: <code>evals/promptfoo/scaffolding-diagnostics/2026-11-13-task-label-continuity/report.md</code> · Model upgrade and dev-panel overfit: <code>evals/promptfoo/tutor-classifier-agreement/2026-12-07-progress-alignment-repair/README.md</code> · Generous vs strict, agent-inferred rule, over-credit audit: <code>…/2026-12-10-kp-v3-2x2/experiment_log.md</code> · Layers: <code>.agents/skills/ai-behavior-design-eval/SKILL.md</code>, <code>tutor-system/docs/ai-behaviors/constitution.md</code>, <code>tutor-system/docs/ai-behaviors/tutor-behavior-specification.md</code> · Prompts: <code>tutor-system/src/services/learningAnalysisPrompt.ts</code>, <code>…/prompts/activeTutorAgentPrompt.ts</code></p>
+</article>
+
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+const V=n=>`var(--${n})`;
+
+/* ---------- arms dot matrix ---------- */
+(function(){
+ const s=document.getElementById("arms");
+ const arms=[{n:"Current",d:"What to notice / What to do",v:[90.0,73.3,78.3,37]},{n:"Labels",d:"rename only",v:[91.7,65.0,78.3,33],bad:true},{n:"Sequence",d:"labels + sequencing rule",v:[95.0,83.3,80.0,42]},{n:"Cleanup",d:"+ conflicting-rule cleanup",v:[90.0,86.7,75.0,42]}];
+ const cols=["Observation before behavior","Progression","No premature disclosure","Joint pass /60"];
+ const C0=270,CW=155;
+ cols.forEach((c,j)=>{const words=c.split(" ");const mid=Math.ceil(words.length/2);
+  el("text",{x:C0+j*CW+CW/2,y:18,"text-anchor":"middle","font-size":11,class:"m"},s,words.slice(0,mid).join(" "));
+  el("text",{x:C0+j*CW+CW/2,y:32,"text-anchor":"middle","font-size":11,class:"m"},s,words.slice(mid).join(" "));});
+ arms.forEach((a,i)=>{const y=80+i*58;
+  el("text",{x:0,y:y-2,"font-size":14,"font-weight":600,fill:a.bad?V("pen"):V("ink")},s,a.n);
+  el("text",{x:0,y:y+15,"font-size":11,class:"m"},s,a.d);
+  a.v.forEach((v,j)=>{const cx=C0+j*CW+CW/2;const frac=j===3?v/60:v/100;
+   el("line",{x1:cx-60,x2:cx+60,y1:y+4,y2:y+4,stroke:V("rule"),"stroke-width":6,"stroke-linecap":"round"},s);
+   // scale 60%..100% across the track for rubric metrics, 30..45 for joint
+   const lo=j===3?30/60:0.6,hi=1.0*(j===3?45/60:1);const t=Math.max(0,Math.min(1,(frac-lo)/(hi-lo)));
+   const base=arms[0].v[j];const worse=v<base;const better=v>base;
+   el("circle",{cx:cx-60+120*t,cy:y+4,r:8,fill:i===0?V("ghost"):(worse?V("pen"):(better?V("tutor"):V("ghost")))},s);
+   el("text",{x:cx,y:y+30,"text-anchor":"middle","font-size":12,"font-weight":i===0?400:600},s,j===3?String(v):v.toFixed(1)+"%");
+  });
+ });
+ el("text",{x:C0,y:296,"font-size":11,class:"m"},s,"track: 60–100% (joint: 30–45). colour vs Current: teal better · red worse · grey same");
+})();
+
+/* ---------- seesaw scatter ---------- */
+(function(){
+ const s=document.getElementById("seesaw");const L=90,R=860,T=30,B=280;
+ const x=v=>L+(R-L)*(v-60)/30, y=v=>B-(B-T)*(v-72)/10;
+ [60,65,70,75,80,85,90].forEach(v=>{el("line",{x1:x(v),x2:x(v),y1:T,y2:B,stroke:V("rule")},s);el("text",{x:x(v),y:B+18,"text-anchor":"middle","font-size":11,class:"m"},s,v+"%")});
+ [72,74,76,78,80,82].forEach(v=>{el("line",{x1:L,x2:R,y1:y(v),y2:y(v),stroke:V("rule")},s);el("text",{x:L-8,y:y(v)+4,"text-anchor":"end","font-size":11,class:"m"},s,v+"%")});
+ el("text",{x:(L+R)/2,y:B+42,"text-anchor":"middle","font-size":12},s,"Progression →");
+ el("text",{x:14,y:T-10,"font-size":12},s,"↑ No premature disclosure");
+ const pts=[{n:"Current",p:73.3,d:78.3,c:"ghost"},{n:"Labels",p:65.0,d:78.3,c:"pen"},{n:"Sequence",p:83.3,d:80.0,c:"tutor"},{n:"Cleanup",p:86.7,d:75.0,c:"cls"}];
+ const defs=el("defs",{},s);const mk=el("marker",{id:"a1",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto"},defs);el("path",{d:"M0,0 L10,5 L0,10 z",fill:V("pen")},mk);
+ el("path",{d:`M${x(83.3)+8},${y(80)+6} L${x(86.7)-8},${y(75)-8}`,stroke:V("pen"),"stroke-width":2,"stroke-dasharray":"5 4",fill:"none","marker-end":"url(#a1)"},s);
+ el("text",{x:x(86.7)-14,y:y(75)+26,"text-anchor":"end","font-size":11,fill:V("pen")},s,"+3.4 progression, −5.0 disclosure");
+ pts.forEach(p=>{el("circle",{cx:x(p.p),cy:y(p.d),r:9,fill:V(p.c)},s);el("text",{x:x(p.p),y:y(p.d)-15,"text-anchor":"middle","font-size":12,"font-weight":600},s,p.n)});
+ el("text",{x:x(65)+14,y:y(78.3)+22,"font-size":11,fill:V("pen")},s,"rename alone: −8.3 progression");
+})();
+
+/* ---------- minis ---------- */
+function miniBars(id,rows,max){const s=document.getElementById(id);rows.forEach((r,i)=>{const y=14+i*52;
+ el("text",{x:0,y:y,"font-size":11,class:"m"},s,r.k);
+ const W=200,x=v=>W*v/r.max;
+ el("rect",{x:0,y:y+6,width:Math.max(x(r.a),2),height:12,rx:2,fill:V("ghost")},s);
+ el("rect",{x:0,y:y+21,width:Math.max(x(r.b),2),height:12,rx:2,fill:V(r.bad?"pen":"tutor")},s);
+ el("text",{x:x(r.a)+5,y:y+16,"font-size":11},s,r.fa);
+ el("text",{x:x(r.b)+5,y:y+31,"font-size":11,"font-weight":600,fill:r.bad?V("pen"):V("ink")},s,r.fb);});}
+miniBars("mini1",[{k:"correct judgments /294 ↑",a:217,b:268,max:294,fa:"217",fb:"268"},{k:"failed turns ↓",a:11,b:2,max:12,fa:"11",fb:"2"},{k:"false coverage ↓",a:7,b:10,max:12,fa:"7",fb:"10",bad:true}]);
+miniBars("mini3",[{k:"accuracy ↑",a:84.4,b:80.0,max:100,fa:"strict 84.4%",fb:"generous 80.0%",bad:true},{k:"false covered ↓",a:6.6,b:8.0,max:12,fa:"strict 6.6%",fb:"generous 8.0%",bad:true},{k:"missed covered ↓",a:3.1,b:4.4,max:12,fa:"strict 3.1%",fb:"generous 4.4%",bad:true}]);
+(function(){const s=document.getElementById("mini2");
+ const y=v=>150-120*v, xs=[50,220];
+ [0.8,0.9,1.0].forEach(v=>{el("line",{x1:30,x2:250,y1:y((v-0.8)/0.2),y2:y((v-0.8)/0.2),stroke:V("rule")},s);el("text",{x:26,y:y((v-0.8)/0.2)+4,"text-anchor":"end","font-size":10,class:"m"},s,Math.round(v*100)+"%")});
+ el("text",{x:xs[0],y:166,"text-anchor":"middle","font-size":10,class:"m"},s,"dev panel (6)");
+ el("text",{x:xs[1],y:166,"text-anchor":"middle","font-size":10,class:"m"},s,"prod panel (21)");
+ const n=v=>(v-0.8)/0.2;
+ const lines=[{a:24/27,b:92/98,c:"ghost",t:"baseline"},{a:27/27,b:82/98,c:"pen",t:"attribution-only"}];
+ lines.forEach(l=>{el("line",{x1:xs[0],x2:xs[1],y1:y(n(l.a)),y2:y(n(l.b)),stroke:V(l.c),"stroke-width":2.5},s);
+  el("circle",{cx:xs[0],cy:y(n(l.a)),r:5,fill:V(l.c)},s);el("circle",{cx:xs[1],cy:y(n(l.b)),r:5,fill:V(l.c)},s);});
+ el("text",{x:xs[0]+8,y:y(1)-6,"font-size":10,fill:V("pen")},s,"27/27");
+ el("text",{x:xs[1]-8,y:y(n(82/98))+16,"text-anchor":"end","font-size":10,fill:V("pen")},s,"82/98");
+ el("text",{x:xs[0]+8,y:y(n(24/27))+14,"font-size":10,class:"m"},s,"24/27");
+ el("text",{x:xs[1]-8,y:y(n(92/98))-8,"text-anchor":"end","font-size":10,class:"m"},s,"92/98");
+})();
+
+/* ---------- candidate strip ---------- */
+(function(){
+ const s=document.getElementById("cands");const L=300,R=860;const x=v=>L+(R-L)*(v-22)/5;
+ [22,23,24,25,26,27].forEach(v=>{el("line",{x1:x(v),x2:x(v),y1:14,y2:262,stroke:V("rule")},s);el("text",{x:x(v),y:282,"text-anchor":"middle","font-size":11,class:"m"},s,v+"/27")});
+ const c=[
+  {k:"baseline candidate08",v:24,c:"ghost"},
+  {k:"cand12 · evidence-boundary repair",v:26},
+  {k:"cand13 · context-first summary",v:26},
+  {k:"cand14 · context + requirement",v:24},
+  {k:"auto-01 · attribution-only (×2)",v:27,c:"pen"},
+  {k:"auto-01 · requirements / combined",v:25},
+  {k:"auto-02 · structured evidence",v:25},
+  {k:"auto-02 · consistency check",v:24},
+  {k:"auto-03 · learner-requirement labels",v:23},
+  {k:"auto-04 · plain output consistency",v:26},
+  {k:"auto-05 · generic observation contrast",v:24}];
+ c.forEach((r,i)=>{const y=24+i*22.5;
+  el("text",{x:0,y:y+4,"font-size":11.5,fill:r.c==="pen"?V("pen"):V("ink")},s,r.k);
+  el("line",{x1:x(22),x2:x(r.v),y1:y,y2:y,stroke:V("soft"),"stroke-width":6,"stroke-linecap":"round"},s);
+  el("circle",{cx:x(r.v),cy:y,r:6.5,fill:V(r.c||"cls")},s);});
+ el("text",{x:x(27)-10,y:24+4*22.5+4,"text-anchor":"end","font-size":11,fill:V("pen")},s,"→ 82/98 on prod panel");
+})();
+/* ---------- calibration steps ---------- */
+(function(){
+ const s=document.getElementById("calib");const L=10,W=880;
+ const st=[{k:"non-thinking judge",v:28},{k:"+ evidence-attribution protocol",v:29},{k:"thinking judge",v:32}];
+ st.forEach((r,i)=>{const y=12+i*38;const w=W*r.v/32;
+  el("rect",{x:L,y,width:W,height:26,rx:4,fill:V("soft")},s);
+  el("rect",{x:L,y,width:w,height:26,rx:4,fill:V(r.v===32?"tutor":"ghost")},s);
+  el("text",{x:L+10,y:y+17,"font-size":12,"font-weight":600,fill:V("paper")},s,r.k);
+  el("text",{x:L+w-10,y:y+17,"font-size":12,"font-weight":600,"text-anchor":"end",fill:V("paper")},s,r.v+"/32");});
+})();
+/* ---------- stack detail ---------- */
+const D=[
+ {t:"Constitution",who:"Humans draft · AI polishes wording only",p:"A short, stable set: P1–P6 principles, H1–H4 constraints that never bend, and R1–R6 rules for which principle wins in a conflict (for example, R1 normally favors the learner's own thinking over the tutor delivering knowledge). It holds no features and no implementation detail.",c:"An agent iterating on the tutor quietly added \"never split one task across several questions\" to a prompt bundle. The owner had never approved it and rejected it as too strict. Because only humans adopt principles, an invented rule like that has nothing upstream to hang on, and it was removed."},
+ {t:"Behavior specification",who:"Humans decide trade-offs · AI drafts requirements",p:"Numbered requirements with a trigger, required and prohibited outcomes, permitted alternatives and the principle each one serves. Trade-offs get resolved here once, in plain language.",c:"Strictness against repetition was a product decision. The PRD recorded that learners take several connected rooms, so coverage is the easier goal and effort goes to avoiding repetition. That became Evidence Rule 5 (generous within-task credit) and Rule 6 (within-KP entailment). Scoring rules that had leaked into the KP constitution were moved here too, so curriculum edits and classifier tuning stopped tangling."},
+ {t:"Frozen evaluation",who:"Humans review gates · machines run them",p:"Cases and rubrics frozen before a run, judges calibrated first, joint-metric tables declared in advance, blind double-labeling with an adjudicator (κ 0.90–0.96), and an independent reviewer for every refinement.",c:"The joint table is what exposed the seesaw: +3.4 progression hiding −5.0 disclosure. A single average would have reported a win."},
+ {t:"Prompts & runtime guards",who:"Machines iterate · humans spot-check",p:"The compiled prompts, contrast examples and structural guards such as the consolidation gate, vote retry and tutor fallback. Production prompts are byte-for-byte copies of the winning eval bundle, enforced by SHA-256 parity tests.",c:"This is where the rules accumulate, and that is allowed. The v3.4.2 classifier and tutor prompts were ported byte-for-byte from the evaluated bundle and verified against the deployed Edge Function before release."}
+];
+function show(i){document.querySelectorAll(".layer").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.l===i)));
+ const d=D[i];const box=document.getElementById("detail");box.innerHTML="";
+ const w=document.createElement("div");w.className="who";w.textContent=d.who;box.appendChild(w);
+ const h=document.createElement("h4");h.textContent="L"+i+" · "+d.t;box.appendChild(h);
+ const p=document.createElement("p");p.textContent=d.p;box.appendChild(p);
+ const c=document.createElement("p");c.className="case";c.textContent=d.c;box.appendChild(c);}
+document.querySelectorAll(".layer").forEach(b=>b.addEventListener("click",()=>show(+b.dataset.l)));
+show(0);
+})();
+</script>
+</body>
+</html>
